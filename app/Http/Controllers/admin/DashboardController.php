@@ -11,7 +11,7 @@ class DashboardController extends Controller
     //index -> tampilin dashboard (ringkasan data)
     public function index()
     {
-        // pesanan yang lewat batas bayar dibatalkan dulu, biar angka di dashboard sudah terbaru
+        // batalin dulu pesanan yang telat bayar, biar angka di dashboard ga salah
         Order::batalkanKadaluarsa();
 
         $user = auth()->user();

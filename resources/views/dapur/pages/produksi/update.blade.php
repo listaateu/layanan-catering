@@ -21,6 +21,11 @@
         <div class="col-12 col-lg-7">
             <div class="card border-light shadow-sm p-4 h-100">
                 <h5 class="card-title mb-4">Detail Pesanan</h5>
+                {{-- nama pelanggan diambil dari relasi order lalu customer --}}
+                <div class="mb-3">
+                    <label class="form-label-custom">Pelanggan</label>
+                    <input type="text" class="form-control-custom" value="{{$produksi->order->customer->nama}}" readonly>
+                </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label-custom">Tanggal Acara</label>
@@ -68,8 +73,15 @@
                     <div><span class="badge-table {{$produksi->status_badge}}">{{$produksi->status_label}}</span></div>
                 </div>
 
+                {{-- kalo acaranya masih jauh, form ga ditampilin, diganti tulisan belum waktunya masak --}}
+                @if ($belumWaktunya)
+                <div class="alert alert-warning">
+                    Belum waktunya dimasak. Pesanan ini baru boleh mulai dimasak tanggal
+                    <strong>{{$produksi->order->mulai_masak->format('d-m-Y')}}</strong> (1 hari sebelum acara).
+                </div>
+                <a href="{{route('dapur.produksi.table')}}" class="btn-custom btn-custom-light">Kembali</a>
                 {{-- kalau sudah tidak ada status berikutnya (sudah terkirim), form tidak ditampilkan --}}
-                @if ($statusBerikut)
+                @elseif ($statusBerikut)
                 {{-- method="post" + @method('PUT') = form dikirim ke route update yang memakai Route::put --}}
                 <form action="{{route('dapur.produksi.update', $produksi->id_produksi)}}" method="post">
                     @csrf

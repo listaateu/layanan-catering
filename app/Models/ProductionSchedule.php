@@ -36,17 +36,6 @@ class ProductionSchedule extends Model
         return 'success';
     }
 
-    // scope = potongan query yang bisa dipakai ulang, dipanggil: ProductionSchedule::urutAntrean()->get()
-    // fungsinya mengurutkan antrean dari tanggal acara paling dekat, kalau tanggalnya sama dari jam kirim paling pagi
-    // tanggal dan jam ada di tabel orders, makanya tabelnya digabung (join) dulu
-    public function scopeUrutAntrean($query)
-    {
-        return $query->join('orders', 'orders.id_order', '=', 'production_schedules.id_order')
-            ->orderBy('orders.tanggal_acara')
-            ->orderBy('orders.jam_kirim')
-            ->select('production_schedules.*');
-    }
-
     public function order()
     {
         return $this->belongsTo(Order::class, 'id_order', 'id_order');

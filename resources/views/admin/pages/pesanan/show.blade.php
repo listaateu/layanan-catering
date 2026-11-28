@@ -55,6 +55,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label-custom">Pembayaran</label>
+                    {{-- ada 3 kemungkinan: udah bayar, belum bayar (ada tombol terima uang), atau dibatalin sebelum bayar --}}
                     @if ($pesanan->payment)
                     <div>
                         <span class="badge-table success">Lunas</span>

@@ -29,10 +29,17 @@ class PaketController extends Controller
         $request->validate([
             'nama_paket'   => 'required|string|max:255',
             'deskripsi'    => 'nullable|string',
-            'harga_porsi'  => 'required|numeric|min:1',
-            'min_porsi'    => 'required|integer|min:1',
+            // max:1000000 = harga per porsi paling mahal 1 juta, biar total pesanan ga kegedean buat kolom di database
+            // (1000 porsi x 1 juta = 1 miliar, masih muat)
+            'harga_porsi'  => 'required|numeric|min:1|max:1000000',
+            // min_porsi max 1000 biar sama kayak batas maksimal pesan pelanggan (1000 porsi)
+            // kalo lebih dari itu, paketnya ga bakal bisa dipesan siapa-siapa
+            'min_porsi'    => 'required|integer|min:1|max:1000',
             'gambar_paket' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'status_aktif' => 'required|in:aktif,nonaktif',
+        ], [
+            'harga_porsi.max' => 'Harga per porsi maksimal Rp 1.000.000',
+            'min_porsi.max'   => 'Minimal porsi maksimal 1000, sama kayak batas maksimal pesanan pelanggan',
         ]);
 
         // gambar boleh kosong
@@ -59,7 +66,8 @@ class PaketController extends Controller
     //edit -> tampilin form ubah paket (sudah keisi data lama)
     public function edit($id)
     {
-        $paket = CateringPackage::find($id);
+        // findOrFail = kalo datanya ga ada langsung muncul halaman 404
+        $paket = CateringPackage::findOrFail($id);
 
         return view('admin.pages.paket.update', compact('paket'));
     }
@@ -70,10 +78,17 @@ class PaketController extends Controller
         $request->validate([
             'nama_paket'   => 'required|string|max:255',
             'deskripsi'    => 'nullable|string',
-            'harga_porsi'  => 'required|numeric|min:1',
-            'min_porsi'    => 'required|integer|min:1',
+            // max:1000000 = harga per porsi paling mahal 1 juta, biar total pesanan ga kegedean buat kolom di database
+            // (1000 porsi x 1 juta = 1 miliar, masih muat)
+            'harga_porsi'  => 'required|numeric|min:1|max:1000000',
+            // min_porsi max 1000 biar sama kayak batas maksimal pesan pelanggan (1000 porsi)
+            // kalo lebih dari itu, paketnya ga bakal bisa dipesan siapa-siapa
+            'min_porsi'    => 'required|integer|min:1|max:1000',
             'gambar_paket' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'status_aktif' => 'required|in:aktif,nonaktif',
+        ], [
+            'harga_porsi.max' => 'Harga per porsi maksimal Rp 1.000.000',
+            'min_porsi.max'   => 'Minimal porsi maksimal 1000, sama kayak batas maksimal pesanan pelanggan',
         ]);
 
         // kalau ga upload gambar baru, pakai gambar lama

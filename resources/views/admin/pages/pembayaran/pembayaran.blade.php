@@ -15,7 +15,7 @@
         </nav>
     </div>
 
-    {{-- pencarian kode order: kasir tinggal ketik kode yang disebutkan pelanggan --}}
+    {{-- kolom cari kode order, kasir tinggal ketik kode yang disebutin pelanggan --}}
     <form action="{{route('admin.pembayaran.table')}}" method="get" class="d-flex gap-2 mb-4">
         <input type="text" class="form-control-custom" name="cari" value="{{$cari}}" placeholder="Cari kode order, contoh: ORD-20261127-001">
         <button type="submit" class="btn-custom btn-custom-primary"><i class="bi bi-search"></i> Cari</button>

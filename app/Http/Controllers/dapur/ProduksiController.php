@@ -20,8 +20,8 @@ class ProduksiController extends Controller
             $produksi = ProductionSchedule::where('status_produksi', '!=', 'terkirim')->get();
         }
 
-        // sortBy = urutin hasilnya, sama seperti di dashboard dapur
-        // diurutkan dari tanggal acara paling dekat, kalau tanggalnya sama dari jam kirim paling pagi
+        // sortBy = buat ngurutin, sama kayak yang di dashboard dapur
+        // urutannya dari tanggal acara yang paling deket, kalo tanggalnya sama dari jam kirim yang paling pagi
         $produksi = $produksi->sortBy(function ($item) {
             return $item->order->tanggal_acara->format('Y-m-d') . ' ' . $item->order->jam_kirim;
         });
@@ -32,7 +32,8 @@ class ProduksiController extends Controller
     //edit -> tampilin form ubah status
     public function edit($id)
     {
-        $produksi = ProductionSchedule::find($id);
+        // findOrFail = kalo datanya ga ada langsung muncul halaman 404
+        $produksi = ProductionSchedule::findOrFail($id);
 
         // status berikutnya yang boleh dipilih, harus urut ga boleh loncat
         $statusBerikut = null;
@@ -44,7 +45,15 @@ class ProduksiController extends Controller
             $statusBerikut = 'terkirim';
         }
 
-        return view('dapur.pages.produksi.update', compact('produksi', 'statusBerikut'));
+        // cek udah waktunya masak atau belum, ini cuma buat status pertama (antrean -> sedang dimasak)
+        // date('Y-m-d') = tanggal hari ini, dibandingin sama tanggal mulai masak
+        // kalo hari ini masih sebelum tanggal mulai masak, berarti belum waktunya
+        $belumWaktunya = false;
+        if ($produksi->status_produksi == 'antrean_dapur' && date('Y-m-d') < $produksi->order->mulai_masak->format('Y-m-d')) {
+            $belumWaktunya = true;
+        }
+
+        return view('dapur.pages.produksi.update', compact('produksi', 'statusBerikut', 'belumWaktunya'));
     }
 
     //update -> simpan perubahan status
@@ -63,6 +72,13 @@ class ProduksiController extends Controller
 
         if (!isset($urutan[$produksi->status_produksi]) || $urutan[$produksi->status_produksi] != $request->status_produksi) {
             return redirect()->route('dapur.produksi.table')->with('error', 'Status harus diubah berurutan');
+        }
+
+        // dapur ga boleh mulai masak kalo acaranya masih jauh (liat aturan MULAI_MASAK_HARI di model Order)
+        // ini dicek lagi di sini, biar tetep aman walaupun ada yang ngakalin lewat form
+        if ($request->status_produksi == 'sedang_dimasak' && date('Y-m-d') < $produksi->order->mulai_masak->format('Y-m-d')) {
+            return redirect()->route('dapur.produksi.table')
+                ->with('error', 'Belum waktunya dimasak. Pesanan ini baru boleh mulai dimasak tanggal ' . $produksi->order->mulai_masak->format('d-m-Y'));
         }
 
         // handled_by diisi kepala dapur yang lagi login

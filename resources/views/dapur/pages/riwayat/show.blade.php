@@ -23,6 +23,11 @@
                     <h5 class="card-title mb-0">Informasi Pesanan</h5>
                     <span class="badge-table {{$produksi->status_badge}}">{{$produksi->status_label}}</span>
                 </div>
+                {{-- nama pelanggan diambil dari relasi order lalu customer --}}
+                <div class="mb-3">
+                    <label class="form-label-custom">Pelanggan</label>
+                    <input type="text" class="form-control-custom" value="{{$produksi->order->customer->nama}}" readonly>
+                </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label-custom">Tanggal Acara</label>

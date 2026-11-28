@@ -82,6 +82,7 @@
                         <thead>
                             <tr>
                                 <th>Kode Order</th>
+                                <th>Pelanggan</th>
                                 <th>Menu</th>
                                 <th>Tanggal Acara</th>
                                 <th>Status</th>
@@ -92,6 +93,8 @@
                             @forelse ($kerjaan as $item)
                             <tr>
                                 <td class="table-order-id">{{$item->order->kode_order}}</td>
+                                {{-- nama pelanggan, diambil dari relasi order lalu customer --}}
+                                <td>{{$item->order->customer->nama}}</td>
                                 <td>
                                     @foreach ($item->order->items as $detail)
                                     <div>{{$detail->package->nama_paket}} <span class="table-user-sub">({{$detail->jumlah_porsi}} porsi)</span></div>
@@ -102,7 +105,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="4" class="text-center py-4">Tidak ada pesanan yang harus dikerjakan</td>
+                                <td colspan="5" class="text-center py-4">Tidak ada pesanan yang harus dikerjakan</td>
                             </tr>
                             @endforelse
                         </tbody>

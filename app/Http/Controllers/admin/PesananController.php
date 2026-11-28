@@ -8,10 +8,10 @@ use Illuminate\Http\Request;
 
 class PesananController extends Controller
 {
-    //index -> tampilin daftar pesanan, bisa difilter status dan dicari berdasarkan kode order
+    //index -> tampilin daftar pesanan, bisa difilter status dan dicari pakai kode order
     public function index(Request $request)
     {
-        // pesanan yang lewat batas bayar dibatalkan dulu, biar statusnya sudah terbaru
+        // batalin dulu yang telat bayar, biar statusnya yang tampil udah paling baru
         Order::batalkanKadaluarsa();
 
         $status = $request->status;
@@ -23,7 +23,8 @@ class PesananController extends Controller
             $query->where('status_pesanan', $status);
         }
 
-        // pencarian: kode order mengandung kata yang diketik (contoh: 001 atau ORD-20261127)
+        // cari kode order, ga harus ngetik lengkap, ketik 001 aja udah ketemu
+        // like = cari yang ada kata itu di dalam kodenya
         if ($cari) {
             $query->where('kode_order', 'like', '%' . $cari . '%');
         }
@@ -36,7 +37,8 @@ class PesananController extends Controller
     //show -> tampilin detail satu pesanan
     public function show($id)
     {
-        $pesanan = Order::find($id);
+        // findOrFail = kalo datanya ga ada langsung muncul halaman 404
+        $pesanan = Order::findOrFail($id);
 
         return view('admin.pages.pesanan.show', compact('pesanan'));
     }
@@ -45,7 +47,8 @@ class PesananController extends Controller
     public function batal(Order $pesanan)
     {
         // pesanan yang sudah dimasak atau selesai ga bisa dibatalin
-        // kalau sudah dibayar, data pembayarannya tetap disimpan sebagai catatan, uangnya dikembalikan kasir langsung
+        // kalo udah bayar, data pembayarannya tetep disimpen buat catatan
+        // uangnya dibalikin kasir langsung ke pelanggan
         if (!in_array($pesanan->status_pesanan, ['menunggu_pembayaran', 'terkonfirmasi'])) {
             return redirect()->route('admin.pesanan.show', $pesanan->id_order)
                 ->with('error', 'Pesanan dengan status ini tidak bisa dibatalkan');

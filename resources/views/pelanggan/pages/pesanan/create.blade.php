@@ -23,7 +23,8 @@
                 <p class="mb-1">Rp {{number_format($paket->harga_porsi, 0, ',', '.')}} / porsi</p>
                 <p class="mb-2">Minimal pesan {{$paket->min_porsi}} porsi</p>
                 <ul class="isi-paket">
-                    @foreach (explode(',', $paket->deskripsi) as $isi)
+                    {{-- ?? '' artinya kalo deskripsinya kosong dianggap teks kosong, biar ga error --}}
+                    @foreach (explode(',', $paket->deskripsi ?? '') as $isi)
                     <li>{{trim($isi)}}</li>
                     @endforeach
                 </ul>
@@ -40,13 +41,16 @@
 
                     <div class="form-group">
                         <label for="jumlah_porsi">Jumlah Porsi <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" name="jumlah_porsi" id="jumlah_porsi" value="{{old('jumlah_porsi', $paket->min_porsi)}}" min="{{$paket->min_porsi}}" required>
+                        <input type="number" class="form-control" name="jumlah_porsi" id="jumlah_porsi" value="{{old('jumlah_porsi', $paket->min_porsi)}}" min="{{$paket->min_porsi}}" max="1000" required>
+                        <small class="text-muted">Minimal {{$paket->min_porsi}} porsi, maksimal 1000 porsi sekali pesan.</small>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="tanggal_acara">Tanggal Acara <span class="text-danger">*</span></label>
+                                {{-- min = tanggal paling cepet yang bisa dipilih (3 hari dari hari ini), angkanya ngikutin yang di model Order --}}
+                                {{-- contoh: hari ini 28 November, berarti tanggal 28, 29, 30 November ga bisa diklik, paling cepet 1 Desember --}}
                                 <input type="date" class="form-control" name="tanggal_acara" id="tanggal_acara" value="{{old('tanggal_acara')}}" min="{{date('Y-m-d', strtotime('+' . \App\Models\Order::MIN_HARI_PESAN . ' days'))}}" required>
                                 <small class="text-muted">Minimal {{\App\Models\Order::MIN_HARI_PESAN}} hari dari hari ini.</small>
                             </div>

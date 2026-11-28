@@ -21,7 +21,7 @@
             <div class="card border-light shadow-sm p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h5 class="card-title mb-0">Pembayaran Tunai</h5>
-                    {{-- kalau pesanan dibatalkan setelah dibayar, kasir diingatkan uangnya perlu dikembalikan --}}
+                    {{-- kalo pesanannya dibatalin padahal udah bayar, tampilin tulisan ini biar kasir inget harus balikin uang --}}
                     @if ($pembayaran->order->status_pesanan == 'dibatalkan')
                     <span class="badge-table failed">Pesanan Dibatalkan</span>
                     @else

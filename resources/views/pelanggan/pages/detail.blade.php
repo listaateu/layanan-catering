@@ -30,7 +30,8 @@
                 <h5 class="mt-4">Isi Paket</h5>
                 {{-- deskripsi paket diisi admin dipisah koma, explode() = memecah teks jadi potongan per koma --}}
                 <ul class="isi-paket">
-                    @foreach (explode(',', $paket->deskripsi) as $isi)
+                    {{-- ?? '' artinya kalo deskripsinya kosong dianggap teks kosong, biar ga error --}}
+                    @foreach (explode(',', $paket->deskripsi ?? '') as $isi)
                     <li>{{trim($isi)}}</li>
                     @endforeach
                 </ul>

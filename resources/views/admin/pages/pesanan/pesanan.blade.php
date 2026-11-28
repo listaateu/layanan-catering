@@ -19,7 +19,7 @@
         <div class="table-header-control">
             <h5 class="mb-0">Data Pesanan</h5>
             <div class="table-filter-group">
-                {{-- cari berdasarkan kode order, filter status yang dipilih ikut terbawa --}}
+                {{-- kolom cari kode order. kalo lagi milih filter status, statusnya ikut kebawa lewat input hidden --}}
                 <form action="{{route('admin.pesanan.table')}}" method="get" class="d-flex gap-2 me-2">
                     @if ($status)
                     <input type="hidden" name="status" value="{{$status}}">

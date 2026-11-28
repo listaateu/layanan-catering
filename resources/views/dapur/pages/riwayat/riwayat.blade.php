@@ -26,6 +26,7 @@
                     <tr>
                         <th>No</th>
                         <th>Kode Order</th>
+                        <th>Pelanggan</th>
                         <th>Menu</th>
                         <th>Tanggal Acara</th>
                         <th>Status</th>
@@ -38,6 +39,8 @@
                     <tr>
                         <td>{{$loop->iteration}}</td>
                         <td class="table-order-id">{{$item->order->kode_order}}</td>
+                        {{-- nama pelanggan, diambil dari relasi order lalu customer --}}
+                        <td>{{$item->order->customer->nama}}</td>
                         <td>
                             @foreach ($item->order->items as $detail)
                             <div>{{$detail->package->nama_paket}} <span class="table-user-sub">({{$detail->jumlah_porsi}} porsi)</span></div>
@@ -56,7 +59,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="text-center py-4">Belum ada riwayat pesanan</td>
+                        <td colspan="8" class="text-center py-4">Belum ada riwayat pesanan</td>
                     </tr>
                     @endforelse
                 </tbody>

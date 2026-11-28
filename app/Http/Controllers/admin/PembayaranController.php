@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\Auth;
 
 class PembayaranController extends Controller
 {
-    //index -> tampilin 2 tabel: pesanan yang belum bayar dan pembayaran tunai yang sudah diterima
-    //bisa dicari berdasarkan kode order, biar kasir tinggal ketik kode yang disebutkan pelanggan
+    //index -> tampilin 2 tabel, yang belum bayar sama yang udah bayar
+    //bisa dicari pakai kode order, jadi kasir tinggal ketik kode yang disebutin pelanggan
     public function index(Request $request)
     {
-        // pesanan yang lewat batas bayar dibatalkan dulu, biar tidak muncul di daftar belum bayar
+        // batalin dulu yang telat bayar, biar ga muncul di tabel belum bayar
         Order::batalkanKadaluarsa();
 
         $cari = $request->cari;
@@ -25,7 +25,8 @@ class PembayaranController extends Controller
 
         if ($cari) {
             $queryBelumBayar->where('kode_order', 'like', '%' . $cari . '%');
-            // kode order ada di tabel orders, makanya dicari lewat relasi order
+            // kode order adanya di tabel orders, bukan di tabel payments
+            // whereHas = cari pembayaran yang order-nya kodenya kayak yang diketik
             $queryPembayaran->whereHas('order', function ($q) use ($cari) {
                 $q->where('kode_order', 'like', '%' . $cari . '%');
             });
@@ -40,9 +41,11 @@ class PembayaranController extends Controller
     //create -> tampilin form terima pembayaran tunai
     public function create($id)
     {
+        // batalin dulu yang telat bayar
         Order::batalkanKadaluarsa();
 
-        $pesanan = Order::find($id);
+        // findOrFail = kalo datanya ga ada langsung muncul halaman 404, bukan error merah
+        $pesanan = Order::findOrFail($id);
 
         // kalau sudah dibayar atau dibatalkan, ga perlu form lagi
         if ($pesanan->status_pesanan != 'menunggu_pembayaran') {
@@ -55,7 +58,10 @@ class PembayaranController extends Controller
     //store -> simpan pembayaran tunai, pesanan langsung masuk antrean dapur
     public function store(Request $request, Order $pesanan)
     {
+        // cek lagi, bisa aja pesanan ini baru aja kadaluarsa
         Order::batalkanKadaluarsa();
+
+        // refresh = ambil ulang data pesanan dari database, biar statusnya yang paling baru
         $pesanan->refresh();
 
         $request->validate([
@@ -95,7 +101,8 @@ class PembayaranController extends Controller
     //show -> tampilin detail pembayaran
     public function show($id)
     {
-        $pembayaran = Payment::find($id);
+        // kalo datanya ga ada langsung 404
+        $pembayaran = Payment::findOrFail($id);
 
         return view('admin.pages.pembayaran.show', compact('pembayaran'));
     }

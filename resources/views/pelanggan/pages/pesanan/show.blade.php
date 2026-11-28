@@ -17,7 +17,7 @@
         <div class="row">
             <!-- Info Pesanan -->
             <div class="col-lg-7 mb-4">
-                {{-- kode order dibuat besar, pelanggan tinggal menyebutkannya ke kasir di toko --}}
+                {{-- kode order dibikin gede, biar pelanggan tinggal nyebutin ke kasir di toko --}}
                 <p class="mb-0 text-muted">Kode Pesanan</p>
                 <h2 class="mb-3" style="letter-spacing: 2px;">{{$pesanan->kode_order}}</h2>
 
@@ -46,7 +46,7 @@
                     </tbody>
                 </table>
 
-                {{-- tombol batal hanya muncul selama pesanan belum dibayar, kalau sudah dibayar pembatalan lewat admin di toko --}}
+                {{-- tombol batal cuma muncul kalo belum bayar. kalo udah bayar, batalinnya lewat admin di toko --}}
                 @if ($pesanan->status_pesanan == 'menunggu_pembayaran')
                 {{-- confirm() = kotak tanya "yakin?" bawaan browser, kalau pilih Batal form tidak dikirim --}}
                 <form action="{{route('pelanggan.pesanan.batal', $pesanan->id_order)}}" method="post" onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?')">
@@ -63,6 +63,7 @@
             <div class="col-lg-5">
                 <h4>Pembayaran</h4>
 
+                {{-- ada 4 kemungkinan: dibatalin tapi udah bayar, udah bayar, belum bayar, atau dibatalin sebelum bayar --}}
                 @if ($pesanan->payment && $pesanan->status_pesanan == 'dibatalkan')
                 <div class="alert alert-secondary mt-3">
                     Pesanan dibatalkan. Uang tunai yang sudah kamu bayarkan dikembalikan langsung oleh admin di toko.
