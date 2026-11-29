@@ -1,35 +1,33 @@
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
     <title>Layanan Catering</title>
-    <meta name="description" content="">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
 
-    <link rel="shortcut icon" type="image/x-icon" href="{{asset('flatter-master/img/logo.png')}}">
+    {{-- Favicon (memakai favicon yang sama dengan admin/dapur) --}}
+    <link href="{{asset('admin/spark/assets/images/favicon.ico')}}" rel="icon">
 
-    {{-- CSS bawaan template Flatter, asset() = alamat file di folder public --}}
-    <link rel="stylesheet" href="{{asset('flatter-master/css/bootstrap.min.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/owl.carousel.min.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/magnific-popup.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/font-awesome.min.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/themify-icons.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/nice-select.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/flaticon.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/animate.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/slicknav.css')}}">
-    <link rel="stylesheet" href="{{asset('flatter-master/css/style.css')}}">
+    {{-- Google Web Fonts bawaan template Foody --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500&family=Lora:wght@600;700&display=swap" rel="stylesheet">
 
-    {{-- sedikit tambahan: banner dikecilkan, menu atas selalu terlihat (fixed), footer dipendekkan, tombol logout dibuat seperti tombol Login --}}
+    {{-- Icon font bawaan template --}}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    {{-- CSS bawaan template Foody, asset() = alamat file di folder public --}}
+    <link href="{{asset('foody/lib/animate/animate.min.css')}}" rel="stylesheet">
+    <link href="{{asset('foody/lib/owlcarousel/assets/owl.carousel.min.css')}}" rel="stylesheet">
+    <link href="{{asset('foody/css/bootstrap.min.css')}}" rel="stylesheet">
+    <link href="{{asset('foody/css/style.css')}}" rel="stylesheet">
+
+    {{-- sedikit tambahan: daftar isi paket diberi titik, tombol logout dibuat seperti link menu, lencana status pesanan --}}
     <style>
-        .slider_area .single_slider { height: 640px; }
-        .header-area { position: fixed; }
-        /* daftar isi paket diberi titik (template menghilangkan titik bawaan list) */
         .isi-paket { padding-left: 20px; margin-bottom: 15px; }
         .isi-paket li { list-style: disc; display: list-item; }
-        .footer_area { padding-top: 90px; padding-bottom: 30px; }
-        .footer_area .footer-bottom { padding-top: 30px; }
-        .logout-btn { background: transparent; cursor: pointer; }
-        button.boxed_btn { background: #fff; cursor: pointer; }
+        .logout-btn { background: transparent; border: 0; cursor: pointer; }
         /* warna lencana status: pending = kuning, success = hijau, failed = merah (sama dengan nama dari status_badge di model) */
         .status-pending { background: #ffc107; color: #212529; }
         .status-success { background: #28a745; color: #fff; }

@@ -1,51 +1,39 @@
-<!-- footer-start -->
-<footer class="footer_area footer-bg zigzag_bg_1">
-    <div class="footer-top">
+<!-- Footer Start -->
+<div class="container-fluid bg-dark footer mt-5 pt-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container py-5">
+        <div class="row g-5">
+            <div class="col-lg-4 col-md-6">
+                <h3 class="fw-bold text-primary mb-4">Layanan <span class="text-secondary">Catering</span></h3>
+                <p>Pesan catering untuk acara keluarga, kantor, dan kegiatan lainnya dengan mudah.</p>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <h4 class="text-light mb-4">Menu</h4>
+                <a class="btn btn-link" href="{{route('pelanggan.beranda')}}">Beranda</a>
+                <a class="btn btn-link" href="{{route('pelanggan.menu')}}">Menu</a>
+                <a class="btn btn-link" href="{{route('pelanggan.tentang')}}">Tentang</a>
+                <a class="btn btn-link" href="{{route('pelanggan.kontak')}}">Kontak</a>
+            </div>
+            <div class="col-lg-4 col-md-12">
+                <h4 class="text-light mb-4">Hubungi Kami</h4>
+                <p><i class="fa fa-map-marker-alt me-3"></i>Jl. Contoh No. 1, Surakarta</p>
+                <p><i class="fa fa-phone-alt me-3"></i>0812-3456-7890</p>
+                <p><i class="fa fa-envelope me-3"></i>catering@contoh.com</p>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid copyright">
         <div class="container">
             <div class="row">
-                <div class="col-xl-4 col-md-6 col-lg-4">
-                    <div class="footer_widget">
-                        <h3 class="heading">Layanan Catering</h3>
-                        <p class="offer_text">Pesan catering untuk acara keluarga, kantor, dan kegiatan lainnya dengan mudah.</p>
-                    </div>
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    &copy; {{ date('Y') }} <a href="{{route('pelanggan.beranda')}}">Layanan Catering</a>, All Right Reserved.
                 </div>
-                <div class="col-xl-4 col-md-6 col-lg-4">
-                    <div class="footer_widget">
-                        <h3 class="heading">Menu</h3>
-                        <ul>
-                            <li><a href="{{route('pelanggan.beranda')}}">Beranda</a></li>
-                            <li><a href="{{route('pelanggan.menu')}}">Menu</a></li>
-                            <li><a href="{{route('pelanggan.tentang')}}">Tentang</a></li>
-                            <li><a href="{{route('pelanggan.kontak')}}">Kontak</a></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="col-xl-4 col-md-12 col-lg-4">
-                    <div class="footer_widget">
-                        <h3 class="heading">Hubungi Kami</h3>
-                        <ul>
-                            <li><a href="#">Jl. Contoh No. 1, Surakarta</a></li>
-                            <li><a href="#">0812-3456-7890</a></li>
-                            <li><a href="#">catering@contoh.com</a></li>
-                        </ul>
-                    </div>
+                <div class="col-md-6 text-center text-md-end">
+                    {{-- kredit template (HTML Codex) jangan dihapus karena syarat lisensi template --}}
+                    Designed By <a href="https://htmlcodex.com" target="_blank">HTML Codex</a>
+                    <br>Distributed By: <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
                 </div>
             </div>
         </div>
     </div>
-    <div class="footer-bottom">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-xl-12">
-                    <div class="copyright">
-                        {{-- kredit template (Colorlib) jangan dihapus karena syarat lisensi template --}}
-                        <p class="footer-text">
-                            Copyright &copy; {{ date('Y') }} Layanan Catering | Template Flatter by <a href="https://colorlib.com" target="_blank">Colorlib</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</footer>
-<!-- footer-end -->
+</div>
+<!-- Footer End -->

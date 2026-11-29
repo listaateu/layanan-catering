@@ -2,13 +2,23 @@
 
 @section('content')
 <!-- Banner -->
-<div class="slider_area">
-    <div class="single_slider slider_img_1">
-        <div class="single_slider-iner">
-            <div class="slider_contant">
-                <h3>Catering Lezat <br> untuk Setiap Acara</h3>
-                <p>Pilih paket menu favoritmu, <br> kami yang menyiapkan dan mengantar.</p>
-                <a href="{{route('pelanggan.menu')}}" class="boxed_btn">Lihat Menu</a>
+<div class="container-fluid p-0 mb-5 wow fadeIn" data-wow-delay="0.1s">
+    <div id="header-carousel" class="carousel slide">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img class="w-100" src="{{asset('foody/img/carousel-1.jpg')}}" alt="Layanan Catering">
+                <div class="carousel-caption">
+                    <div class="container">
+                        <div class="row justify-content-start">
+                            <div class="col-lg-7">
+                                <h1 class="display-2 mb-3 animated slideInDown">Catering Lezat untuk Setiap Acara</h1>
+                                <p class="fs-5 mb-4">Pilih paket menu favoritmu, kami yang menyiapkan dan mengantar.</p>
+                                <a href="{{route('pelanggan.menu')}}" class="btn btn-primary rounded-pill py-sm-3 px-sm-5">Lihat Menu</a>
+                                <a href="#cara-pesan" class="btn btn-secondary rounded-pill py-sm-3 px-sm-5 ms-3">Cara Memesan</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -16,17 +26,13 @@
 <!-- Banner -->
 
 <!-- Paket Terbaru -->
-<div class="order_area">
+<div class="container-xxl py-5">
     <div class="container">
-        <div class="row">
-            <div class="col-xl-12">
-                <div class="section_title mb-70">
-                    <h3>Paket Menu Terbaru</h3>
-                    <p>Beberapa pilihan paket yang bisa kamu pesan.</p>
-                </div>
-            </div>
+        <div class="section-header text-center mx-auto mb-5 wow fadeInUp" data-wow-delay="0.1s" style="max-width: 500px;">
+            <h1 class="display-5 mb-3">Paket Menu Terbaru</h1>
+            <p>Beberapa pilihan paket yang bisa kamu pesan.</p>
         </div>
-        <div class="row">
+        <div class="row g-4">
             {{-- loop paket, tiap paket ditampilkan lewat potongan kartu-paket --}}
             @forelse ($paket as $item)
             @include('pelanggan.components.kartu-paket', ['item' => $item])
@@ -34,9 +40,9 @@
             <div class="col-12 text-center">Belum ada paket menu</div>
             @endforelse
         </div>
-        <div class="row mt-4">
+        <div class="row mt-5">
             <div class="col-12 text-center">
-                <a href="{{route('pelanggan.menu')}}" class="boxed_btn">Lihat Semua Menu</a>
+                <a href="{{route('pelanggan.menu')}}" class="btn btn-primary rounded-pill py-3 px-5">Lihat Semua Menu</a>
             </div>
         </div>
     </div>
@@ -44,22 +50,29 @@
 <!-- Paket Terbaru -->
 
 <!-- Cara Pesan -->
-<div class="single_about_area">
+<div id="cara-pesan" class="container-fluid bg-light bg-icon my-5 py-6">
     <div class="container">
-        <div class="row align-items-center">
-            <div class="col-xl-5 col-lg-5">
-                <div class="single_about_text">
-                    <h3>Cara <br> Memesan</h3>
-                    <p class="about_text1">1. Pilih paket menu lalu klik Pesan Sekarang (login atau daftar dulu kalau belum punya akun).</p>
-                    <p class="about_text2">2. Isi jumlah porsi, tanggal, jam, dan alamat pengiriman.</p>
-                    <p class="about_text2">3. Datang ke toko dan bayar tunai ke kasir (sebutkan kode pesananmu) paling lambat {{\App\Models\Order::BATAS_BAYAR_HARI}} hari sebelum acara. Setelah dibayar, pesananmu masuk antrean dapur.</p>
-                    <a href="{{route('pelanggan.menu')}}" class="boxed_btn">Mulai Pesan</a>
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6 wow fadeIn" data-wow-delay="0.1s">
+                <div class="about-img position-relative overflow-hidden p-5 pe-0">
+                    <img class="img-fluid w-100" src="{{asset('foody/img/about.jpg')}}" alt="Cara Memesan">
                 </div>
             </div>
-            <div class="col-xl-6 offset-xl-1 col-lg-6 offset-lg-1">
-                <div class="single_about_thumb thumb_n1">
-                    <img src="{{asset('flatter-master/img/about/1.png')}}" alt="">
+            <div class="col-lg-6 wow fadeIn" data-wow-delay="0.5s">
+                <h1 class="display-5 mb-4">Cara Memesan</h1>
+                <div class="d-flex mb-3">
+                    <span class="btn-sm-square bg-primary text-white rounded-circle me-3 flex-shrink-0">1</span>
+                    <p class="mb-0">Pilih paket menu lalu klik Pesan Sekarang (login atau daftar dulu kalau belum punya akun).</p>
                 </div>
+                <div class="d-flex mb-3">
+                    <span class="btn-sm-square bg-primary text-white rounded-circle me-3 flex-shrink-0">2</span>
+                    <p class="mb-0">Isi jumlah porsi, tanggal, jam, dan alamat pengiriman.</p>
+                </div>
+                <div class="d-flex mb-3">
+                    <span class="btn-sm-square bg-primary text-white rounded-circle me-3 flex-shrink-0">3</span>
+                    <p class="mb-0">Datang ke toko dan bayar tunai ke kasir (sebutkan kode pesananmu) paling lambat {{\App\Models\Order::BATAS_BAYAR_HARI}} hari sebelum acara. Setelah dibayar, pesananmu masuk antrean dapur.</p>
+                </div>
+                <a href="{{route('pelanggan.menu')}}" class="btn btn-primary rounded-pill py-3 px-5 mt-3">Mulai Pesan</a>
             </div>
         </div>
     </div>

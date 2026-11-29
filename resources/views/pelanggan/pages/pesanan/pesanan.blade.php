@@ -2,20 +2,24 @@
 
 @section('content')
 <!-- Judul Halaman -->
-<div class="breadcam_area breadcam_bg_1 zigzag_bg_2">
-    <div class="breadcam_inner">
-        <div class="breadcam_text">
-            <h3>Pesanan Saya</h3>
-            <p>Semua pesanan yang pernah kamu buat.</p>
-        </div>
+<div class="container-fluid page-header mb-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container">
+        <h1 class="display-3 mb-3 animated slideInDown">Pesanan Saya</h1>
+        <p class="fs-5 mb-3">Semua pesanan yang pernah kamu buat.</p>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a class="text-body" href="{{route('pelanggan.beranda')}}">Beranda</a></li>
+                <li class="breadcrumb-item text-dark active" aria-current="page">Pesanan Saya</li>
+            </ol>
+        </nav>
     </div>
 </div>
 <!-- Judul Halaman -->
 
-<section class="contact-section">
+<div class="container-xxl py-5">
     <div class="container">
-        <div class="table-responsive">
-            <table class="table">
+        <div class="table-responsive product-item p-3">
+            <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
                         <th>No</th>
@@ -39,8 +43,8 @@
                         </td>
                         <td>{{$item->tanggal_acara->format('d-m-Y')}}</td>
                         <td>Rp {{number_format($item->total_bayar, 0, ',', '.')}}</td>
-                        <td><span class="badge status-{{$item->status_badge}}">{{$item->status_label_pelanggan}}</span></td>
-                        <td><a href="{{route('pelanggan.pesanan.show', $item->id_order)}}" class="btn btn-sm btn-outline-secondary">Detail</a></td>
+                        <td><span class="badge rounded-pill status-{{$item->status_badge}}">{{$item->status_label_pelanggan}}</span></td>
+                        <td><a href="{{route('pelanggan.pesanan.show', $item->id_order)}}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detail</a></td>
                     </tr>
                     @empty
                     <tr>
@@ -51,5 +55,5 @@
             </table>
         </div>
     </div>
-</section>
+</div>
 @endsection
