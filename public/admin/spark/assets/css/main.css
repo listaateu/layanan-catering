@@ -1,12 +1,12 @@
-/* 
+/*
 ========================================================================
    BOOTSTRAP 5 ADMIN TEMPLATE - SPARK ADMIN
    DESIGN SYSTEM & CUSTOM STYLESHEET
    Developed with premium UI/UX standards
 
    Template Name: Spark Admin
-   Version: 1.0 
-   Author: Spark Admin Team 
+   Version: 1.0
+   Author: Spark Admin Team
    Email: hello.sparkadmin@gmail.com
    URL: https://sparkadmin.web.id
 ========================================================================
@@ -52,24 +52,40 @@
 --------------------------------------------------------------------- */
 :root {
     /* Colors */
-    --bs-body-bg: #F4F6F5; /* Canvas background: light, warm grayish-green */
+    --bs-body-bg: #FFF5F9; /* Canvas background: light, warm grayish-green */
     --bs-body-font-family: 'Plus Jakarta Sans', sans-serif;
-    
-    --brand-forest-dark: #051C12;     /* Core sidebar/brand background */
-    --brand-forest-medium: #072F1F;   /* Alert banner / dark card BG */
-    --brand-forest-light: #1A3E30;    /* Interactive elements in dark mode */
-    --brand-lime: #B4F105;            /* Lime-yellow accent highlight */
-    --brand-lime-hover: #c1f824;      
-    --brand-lime-translucent: rgba(180, 241, 5, 0.15);
-    
+
+    --brand-forest-dark: #FBE0EA;     /* Core sidebar/brand background */
+    --brand-forest-medium: #F4B6CB;   /* Alert banner / dark card BG */
+    --brand-forest-light: #F8CCDC;    /* Interactive elements in dark mode */
+    --brand-lime: #E6DAF6;            /* Lime-yellow accent highlight */
+    --brand-lime-hover: #D9C8F0;
+    --brand-lime-translucent: rgba(244, 182, 203, 0.25);
+
     --text-main: #0B130F;             /* Dark headers, main labels */
     --text-muted-green: #6C7E75;      /* Secondary labels, muted details */
-    --text-sidebar-muted: #879A91;    /* Sidebar inactive link labels */
-    
+    --text-sidebar-muted: #9A5F77;    /* Sidebar inactive link labels */
+
     --card-background: #FFFFFF;
     --border-light: #E9EFEF;
-    --border-dark-green: rgba(255, 255, 255, 0.1);
-    
+    --border-dark-green: rgba(0, 0, 0, 0.07);
+    --teks-tua: #8A2F55;                /* warna tulisan tua di atas warna pastel */
+
+    /* Warna-warni pastel (dapur menimpa nilai ini di head-nya) */
+    --sidebar-bg: #FBE0EA;
+    --menu-1: #8A2F55;   /* mint */
+    --menu-2: #8A2F55;   /* biru */
+    --menu-3: #8A2F55;   /* oranye */
+    --menu-4: #8A2F55;   /* pink */
+    --menu-5: #8A2F55;   /* ungu */
+    --tint-primary: #FFFFFF;
+    --tint-success: #FFFFFF;
+    --tint-warning: #FFFFFF;
+    --tint-danger: #FFFFFF;
+    --tint-info: #FFFFFF;
+    --th-bg: #F8F9F8;
+    --tombol-bg: var(--brand-forest-medium);
+
     /* System Colors */
     --sys-green: #22C55E;
     --sys-green-bg: #DCFCE7;
@@ -77,18 +93,18 @@
     --sys-red-bg: #FEE2E2;
     --sys-orange: #F97316;
     --sys-orange-bg: #FFEDD5;
-    
+
     /* Layout Configurations */
     --sidebar-width: 280px;
     --navbar-height: 80px;
-    
+
     /* Border Radii */
     --radius-xxl: 24px;
     --radius-xl: 18px;
     --radius-lg: 14px;
     --radius-md: 10px;
     --radius-sm: 6px;
-    
+
     /* Box Shadows */
     --shadow-sm: 0 2px 8px rgba(11, 19, 15, 0.02);
     --shadow-md: 0 10px 30px rgba(11, 19, 15, 0.04);
@@ -1283,28 +1299,28 @@ body.sidebar-minimized .sidebar-profile {
     .sidebar-wrapper {
         transform: translateX(-100%);
     }
-    
+
     .sidebar-wrapper.show {
         transform: translateX(0);
         box-shadow: var(--shadow-lg);
     }
-    
+
     .main-wrapper {
         margin-left: 0;
         padding: 1.5rem 1.5rem;
     }
-    
+
     .sidebar-toggle-btn {
         display: flex;
     }
-    
+
     .navbar-search-wrapper {
         order: 3;
         max-width: 100%;
         width: 100%;
         margin-top: 0.5rem;
     }
-    
+
     .navbar-custom {
         display: flex !important;
         margin-top: -1.5rem;
@@ -1322,7 +1338,7 @@ body.sidebar-minimized .sidebar-profile {
         align-items: flex-start;
         gap: 1rem;
     }
-    
+
     .btn-date-picker {
         width: 100%;
         justify-content: center;
@@ -1712,17 +1728,17 @@ span.flatpickr-weekday {
         margin-top: 1.5rem;
         gap: 1rem;
     }
-    
+
     .footer-left {
         flex-direction: column;
         gap: 0.5rem;
         align-items: center;
     }
-    
+
     .footer-separator {
         display: none;
     }
-    
+
     .footer-links {
         justify-content: center;
         flex-wrap: wrap;
@@ -3183,5 +3199,109 @@ span.flatpickr-weekday {
     color: var(--brand-lime) !important;
 }
 
+/* ---------------------------------------------------------------------
+   TEMA PASTEL (admin = pink, kepala dapur menimpa variabel di head-nya)
+--------------------------------------------------------------------- */
+a { color: var(--teks-tua); }
+a:hover { color: var(--teks-tua); }
 
+.sidebar-wrapper { background: var(--sidebar-bg); }
 
+.sidebar-brand,
+.sidebar-brand:hover,
+.sidebar-menu-link:hover,
+.sidebar-menu-link.active,
+.sidebar-profile { color: var(--teks-tua); }
+
+.sidebar-brand i,
+.sidebar-brand:hover i { color: var(--teks-tua); }
+
+.sidebar-menu-link:hover { background-color: rgba(255, 255, 255, 0.55); }
+.sidebar-menu-link.active { background-color: rgba(255, 255, 255, 0.9); font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+.sidebar-profile { background-color: rgba(255, 255, 255, 0.65); }
+.sidebar-profile-img { background-color: var(--brand-lime); }
+
+/* tiap menu sidebar punya warna ikon sendiri */
+.sidebar-menu-item:nth-child(1) .sidebar-menu-link i, .sidebar-menu-item:nth-child(1) .sidebar-menu-link.active i { color: var(--menu-1); }
+.sidebar-menu-item:nth-child(2) .sidebar-menu-link i, .sidebar-menu-item:nth-child(2) .sidebar-menu-link.active i { color: var(--menu-2); }
+.sidebar-menu-item:nth-child(3) .sidebar-menu-link i, .sidebar-menu-item:nth-child(3) .sidebar-menu-link.active i { color: var(--menu-3); }
+.sidebar-menu-item:nth-child(4) .sidebar-menu-link i, .sidebar-menu-item:nth-child(4) .sidebar-menu-link.active i { color: var(--menu-4); }
+.sidebar-menu-item:nth-child(5) .sidebar-menu-link i, .sidebar-menu-item:nth-child(5) .sidebar-menu-link.active i { color: var(--menu-5); }
+.sidebar-menu-item:nth-child(1) .sidebar-menu-link.active::before { background-color: var(--menu-1); }
+.sidebar-menu-item:nth-child(2) .sidebar-menu-link.active::before { background-color: var(--menu-2); }
+.sidebar-menu-item:nth-child(3) .sidebar-menu-link.active::before { background-color: var(--menu-3); }
+.sidebar-menu-item:nth-child(4) .sidebar-menu-link.active::before { background-color: var(--menu-4); }
+.sidebar-menu-item:nth-child(5) .sidebar-menu-link.active::before { background-color: var(--menu-5); }
+
+/* tombol */
+.btn-quick-action,
+.btn-quick-action:hover,
+.btn-custom-primary,
+.btn-custom-primary:hover,
+.btn-login,
+.btn-login:hover,
+.btn-promo,
+.btn-promo:hover,
+.alert-green-card,
+.table-btn-action:hover,
+.btn-custom-outline-primary:hover,
+.table-footer-control .pagination .page-item.active .page-link,
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange { color: var(--teks-tua) !important; }
+
+.btn-custom-primary,
+.btn-quick-action,
+.btn-login { background: var(--tombol-bg); border-color: transparent; }
+.btn-custom-primary:hover,
+.btn-quick-action:hover,
+.btn-login:hover,
+.btn-promo { background: var(--brand-forest-light); border-color: var(--brand-forest-light); }
+
+.btn-custom-light,
+.btn-custom-light:hover,
+.btn-table-action,
+.btn-table-action:hover,
+.table-btn-action,
+.table-footer-control .pagination .page-link,
+.btn-custom-outline-secondary,
+.alert-custom-primary,
+.promo-title,
+.error-title-huge,
+.footer-link:hover,
+.login-brand { color: var(--teks-tua); }
+
+.table-btn-action:hover { background-color: var(--brand-forest-medium); border-color: var(--brand-forest-medium); }
+
+.alert-green-badge { background-color: rgba(255, 255, 255, 0.55); color: var(--teks-tua); }
+.alert-green-date,
+.alert-green-link { color: var(--teks-tua); }
+
+/* kotak angka di dashboard: ikon dan kartunya pastel */
+.icon.bg-primary { background-color: #C5D9F5 !important; }
+.icon.bg-success { background-color: #C3E9D2 !important; }
+.icon.bg-warning { background-color: #FBE9AE !important; }
+.icon.bg-danger  { background-color: #F7C9C9 !important; }
+.icon.bg-info    { background-color: #C2E8EE !important; }
+.icon i { color: var(--teks-tua) !important; }
+
+.card:has(.icon.bg-primary) { background-color: var(--tint-primary); }
+.card:has(.icon.bg-success) { background-color: var(--tint-success); }
+.card:has(.icon.bg-warning) { background-color: var(--tint-warning); }
+.card:has(.icon.bg-danger)  { background-color: var(--tint-danger); }
+.card:has(.icon.bg-info)    { background-color: var(--tint-info); }
+
+/* tabel */
+.table-custom th { background-color: var(--th-bg); }
+.table-custom tbody tr:hover { background-color: rgba(255, 255, 255, 0.6); }
+
+.badge-table.success { background-color: #D5F2E1; color: #2C7A55; }
+.badge-table.pending { background-color: #FFEFC9; color: #9A6A0E; }
+.badge-table.failed  { background-color: #FADADD; color: #A23B48; }
+.badge-table.success, .badge-table.pending, .badge-table.failed { font-weight: 600; }
+
+.btn-danger { background-color: #F7C9C9; border-color: #F7C9C9; color: #8A2E2E; }
+.btn-danger:hover, .btn-danger:focus { background-color: #F2B3B3; border-color: #F2B3B3; color: #8A2E2E; }
+.btn-warning { background-color: #FBE9AE; border-color: #FBE9AE; color: #7A5F10; }
+.btn-primary { background-color: var(--brand-forest-medium); border-color: var(--brand-forest-medium); color: var(--teks-tua); }
+.btn-primary:hover { background-color: var(--brand-forest-light); border-color: var(--brand-forest-light); color: var(--teks-tua); }

@@ -20,16 +20,31 @@
     <!-- Local Style -->
     <link rel="stylesheet" href="{{asset('admin/spark/assets/css/main.css')}}" />
 
-    {{-- Beda warna dengan admin: kita timpa variabel warna dari main.css --}}
-    {{-- Admin = hijau tua + lime, Kepala Dapur = coklat tua + oranye. Cukup ganti variabel di sini, CSS lainnya tetap dipakai --}}
+    {{-- warna dapur: cuma timpa variabel warna dari main.css --}}
     <style>
         :root {
-            --brand-forest-dark: #2B1608;
-            --brand-forest-medium: #3D200C;
-            --brand-forest-light: #5A3416;
-            --brand-lime: #F59E0B;
-            --brand-lime-hover: #FBB02D;
-            --brand-lime-translucent: rgba(245, 158, 11, 0.15);
+            --brand-forest-dark: #FBE2D0;
+            --brand-forest-medium: #F3B48C;
+            --brand-forest-light: #F6CDB1;
+            --brand-lime: #F8CFDB;
+            --brand-lime-hover: #F3B9CB;
+            --brand-lime-translucent: rgba(243, 180, 140, 0.25);
+            --text-sidebar-muted: #94654A;
+            --bs-body-bg: #FFF8F3;
+            --teks-tua: #7A3F1C;
+            --sidebar-bg: #FBE2D0;
+            --menu-1: #7A3F1C;
+            --menu-2: #7A3F1C;
+            --menu-3: #7A3F1C;
+            --menu-4: #7A3F1C;
+            --menu-5: #7A3F1C;
+            --tint-primary: #FFFFFF;
+            --tint-success: #FFFFFF;
+            --tint-warning: #FFFFFF;
+            --tint-danger: #FFFFFF;
+            --tint-info: #FFFFFF;
+            --th-bg: #F8F9F8;
+            --tombol-bg: var(--brand-forest-medium);
         }
     </style>
 </head>

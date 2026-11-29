@@ -18,7 +18,7 @@
 
     <div class="row g-4 mb-4">
         <!-- Ringkasan pesanan -->
-        <div class="col-12 col-lg-5">
+        <div class="col-12 col-lg-6">
             <div class="card border-light shadow-sm p-4 h-100">
                 <h5 class="card-title mb-4">Ringkasan Pesanan</h5>
                 <div class="mb-3">
@@ -61,7 +61,7 @@
         </div>
 
         <!-- Form terima uang -->
-        <div class="col-12 col-lg-7">
+        <div class="col-12 col-lg-6">
             <div class="card border-light shadow-sm p-4 h-100">
                 <h5 class="card-title mb-4">Pembayaran Tunai</h5>
                 <div class="alert alert-warning">

@@ -49,16 +49,22 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="tanggal_acara">Tanggal Acara <span class="text-danger">*</span></label>
-                                {{-- min = tanggal paling cepet yang bisa dipilih (3 hari dari hari ini), angkanya ngikutin yang di model Order --}}
-                                {{-- contoh: hari ini 28 November, berarti tanggal 28, 29, 30 November ga bisa diklik, paling cepet 1 Desember --}}
-                                <input type="date" class="form-control" name="tanggal_acara" id="tanggal_acara" value="{{old('tanggal_acara')}}" min="{{date('Y-m-d', strtotime('+' . \App\Models\Order::MIN_HARI_PESAN . ' days'))}}" required>
-                                <small class="text-muted">Minimal {{\App\Models\Order::MIN_HARI_PESAN}} hari dari hari ini.</small>
+                                {{-- min = tanggal paling cepet yang bisa dipilih, max = tanggal paling jauh, angkanya ngikutin yang di model Order --}}
+                                {{-- contoh: hari ini 28 November, berarti yang bisa diklik cuma 30 November sampai 2 Desember --}}
+                                <input type="date" class="form-control" name="tanggal_acara" id="tanggal_acara" value="{{old('tanggal_acara')}}" min="{{date('Y-m-d', strtotime('+' . \App\Models\Order::MIN_HARI_PESAN . ' days'))}}" max="{{date('Y-m-d', strtotime('+' . \App\Models\Order::MAX_HARI_PESAN . ' days'))}}" required>
+                                {{-- daftar sisa kuota tiap tgl, datanya dari $kuota di controller (kunci = tgl, isi = sisa porsi) --}}
+                                <small class="text-muted d-block">Sisa kuota per tanggal:</small>
+                                @foreach ($kuota as $tgl => $sisa)
+                                <small class="text-muted d-block">- {{date('d-m-Y', strtotime($tgl))}} : {{$sisa > 0 ? $sisa . ' porsi' : 'PENUH'}}</small>
+                                @endforeach
+                                <small class="text-muted">Pesan paling awal {{\App\Models\Order::MAX_HARI_PESAN}} hari dan paling lambat {{\App\Models\Order::MIN_HARI_PESAN}} hari sebelum acara.</small>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="jam_kirim">Jam Kirim <span class="text-danger">*</span></label>
-                                <input type="time" class="form-control" name="jam_kirim" id="jam_kirim" value="{{old('jam_kirim')}}" required>
+                                <input type="time" class="form-control" name="jam_kirim" id="jam_kirim" value="{{old('jam_kirim')}}" min="{{\App\Models\Order::JAM_KIRIM_MULAI}}" max="{{\App\Models\Order::JAM_KIRIM_SELESAI}}" required>
+                                <small class="text-muted">Jam kirim {{\App\Models\Order::JAM_KIRIM_MULAI}} sampai {{\App\Models\Order::JAM_KIRIM_SELESAI}}.</small>
                             </div>
                         </div>
                     </div>
@@ -70,7 +76,7 @@
                     </div>
 
                     <p class="text-muted mb-1">Total bayar dihitung otomatis: harga per porsi x jumlah porsi.</p>
-                    <p class="text-muted">Pembayaran tunai di toko. Setelah pesan, datang ke toko paling lambat {{\App\Models\Order::BATAS_BAYAR_HARI}} hari sebelum tanggal acara, kalau tidak pesanan otomatis dibatalkan.</p>
+                    <p class="text-muted">Pembayaran tunai di toko. Setelah pesan, langsung datang ke toko untuk bayar (paling lambat {{\App\Models\Order::BATAS_BAYAR_HARI}} hari sebelum tanggal acara), kalau tidak pesanan otomatis dibatalkan.</p>
 
                     <button type="submit" class="boxed_btn">Buat Pesanan</button>
                     <a href="{{route('pelanggan.menu')}}" class="boxed_btn_white">Batal</a>

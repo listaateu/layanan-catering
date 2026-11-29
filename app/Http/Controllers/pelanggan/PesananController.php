@@ -25,6 +25,9 @@ class PesananController extends Controller
     //create -> tampilin form pesan untuk paket yang dipilih
     public function create($id)
     {
+        // batalin dlu yg telat bayar, biar kuota yg ditampilin bener
+        Order::batalkanKadaluarsa();
+
         $paket = CateringPackage::find($id);
 
         // paket ga ada atau nonaktif ga boleh dipesan
@@ -32,29 +35,45 @@ class PesananController extends Controller
             return redirect()->route('pelanggan.menu')->with('error', 'Paket tidak tersedia');
         }
 
-        return view('pelanggan.pages.pesanan.create', compact('paket'));
+        // sisa kuota buat tiap tgl yg bisa dipilih (dari H-4 sampe H-2)
+        // hasilnya kayak ['2026-12-01' => 460, '2026-12-02' => 500, ...]
+        $kuota = [];
+        for ($i = Order::MIN_HARI_PESAN; $i <= Order::MAX_HARI_PESAN; $i++) {
+            $tanggal = date('Y-m-d', strtotime('+' . $i . ' days'));
+            $kuota[$tanggal] = Order::sisaPorsi($tanggal);
+        }
+
+        return view('pelanggan.pages.pesanan.create', compact('paket', 'kuota'));
     }
 
     //store -> simpan pesanan baru
     public function store(Request $request)
     {
-        // tanggal acara minimal 3 hari dari hari ini, biar pelanggan masih sempet dateng ke toko buat bayar
-        // strtotime('+3 days') = tanggal 3 hari dari sekarang
-        // contoh: hari ini 28 November, berarti tanggal acara paling cepet 1 Desember
-        // pesan error di bawah (yang after_or_equal) dibikin sendiri biar pelanggan tau tanggal paling cepet yang boleh dipilih
+        // pelanggan cuma boleh pesan dari H-4 sampai H-2
+        // strtotime('+2 days') = tanggal 2 hari dari sekarang
+        // contoh: hari ini 28 November, berarti tanggal acara paling cepet 30 November (H-2) dan paling jauh 2 Desember (H-4)
+        // pesan error di bawah dibikin sendiri biar pelanggan tau tanggal berapa aja yang boleh dipilih
         $tanggalMinimal = date('Y-m-d', strtotime('+' . Order::MIN_HARI_PESAN . ' days'));
+        $tanggalMaksimal = date('Y-m-d', strtotime('+' . Order::MAX_HARI_PESAN . ' days'));
 
         $request->validate([
             'id_paket'      => 'required|exists:catering_packages,id_paket',
             // max:1000 = paling banyak 1000 porsi sekali pesan, kalo mau ganti angka ganti di sini sama di input form (create.blade.php)
             'jumlah_porsi'  => 'required|integer|min:1|max:1000',
-            'tanggal_acara' => 'required|date|after_or_equal:' . $tanggalMinimal,
-            'jam_kirim'     => 'required',
+            'tanggal_acara' => 'required|date|after_or_equal:' . $tanggalMinimal . '|before_or_equal:' . $tanggalMaksimal,
+            'jam_kirim'     => 'required|date_format:H:i|after_or_equal:' . Order::JAM_KIRIM_MULAI . '|before_or_equal:' . Order::JAM_KIRIM_SELESAI,
             'alamat_kirim'  => 'required|string',
         ], [
             'jumlah_porsi.max' => 'Maksimal pesan 1000 porsi sekali pesan. Kalau butuh lebih banyak, hubungi toko ya',
-            'tanggal_acara.after_or_equal' => 'Tanggal acara minimal ' . Order::MIN_HARI_PESAN . ' hari dari hari ini (' . date('d-m-Y', strtotime($tanggalMinimal)) . ')',
+            'jam_kirim.date_format' => 'Format jam kirim tidak benar',
+            'jam_kirim.after_or_equal' => 'Jam kirim paling cepat ' . Order::JAM_KIRIM_MULAI,
+            'jam_kirim.before_or_equal' => 'Jam kirim paling lambat ' . Order::JAM_KIRIM_SELESAI,
+            'tanggal_acara.after_or_equal' => 'Pesan paling lambat ' . Order::MIN_HARI_PESAN . ' hari sebelum acara, jadi tanggal acara paling cepat ' . date('d-m-Y', strtotime($tanggalMinimal)),
+            'tanggal_acara.before_or_equal' => 'Pesan paling awal ' . Order::MAX_HARI_PESAN . ' hari sebelum acara, jadi tanggal acara paling jauh ' . date('d-m-Y', strtotime($tanggalMaksimal)),
         ]);
+
+        // batalin dlu yg telat bayar, biar kuotanya yg paling baru
+        Order::batalkanKadaluarsa();
 
         $paket = CateringPackage::find($request->id_paket);
 
@@ -64,6 +83,22 @@ class PesananController extends Controller
 
         if ($request->jumlah_porsi < $paket->min_porsi) {
             return redirect()->back()->withInput()->with('error', 'Minimal pesan paket ini ' . $paket->min_porsi . ' porsi');
+        }
+
+        // cek kuota tgl acara, klo porsinya kebanyakan ya ditolak
+        // sisa 0 berarti tgl itu udh penuh bgt, klo cm kurang berarti kasih tau sisanya berapa
+        $sisa = Order::sisaPorsi($request->tanggal_acara);
+
+        if ($request->jumlah_porsi > $sisa) {
+            $tgl = date('d-m-Y', strtotime($request->tanggal_acara));
+
+            if ($sisa == 0) {
+                $pesan = 'Tanggal ' . $tgl . ' sudah penuh, silakan pilih tanggal lain';
+            } else {
+                $pesan = 'Tanggal ' . $tgl . ' tinggal sisa ' . $sisa . ' porsi, kurangi jumlah porsi atau pilih tanggal lain';
+            }
+
+            return redirect()->back()->withInput()->with('error', $pesan);
         }
 
         // total = harga per porsi x jumlah porsi

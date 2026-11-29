@@ -67,14 +67,14 @@
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 {{-- onsubmit confirm(): muncul kotak OK / Cancel, kalau Cancel form tidak jadi dikirim --}}
-                                <form action="{{route('admin.paket.destroy', $item->id_paket)}}" method="post" onsubmit="return confirm('Data paket akan dihapus. Apakah anda yakin?')">
+                                {{-- <form action="{{route('admin.paket.destroy', $item->id_paket)}}" method="post" onsubmit="return confirm('Data paket akan dihapus. Apakah anda yakin?')">
                                     @csrf
                                     {{-- HTML form hanya bisa GET dan POST, jadi method('DELETE') dipakai supaya terbaca sebagai DELETE --}}
-                                    @method('DELETE')
+                                    {{-- @method('DELETE')
                                     <button type="submit" class="table-btn-action delete" title="Hapus data">
                                         <i class="bi bi-trash"></i>
                                     </button>
-                                </form>
+                                </form> --}}
                             </div>
                         </td>
                     </tr>

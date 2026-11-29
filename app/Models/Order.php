@@ -18,11 +18,28 @@ class Order extends Model
     // contoh: acara tanggal 10, berarti paling lambat bayar tanggal 8
     const BATAS_BAYAR_HARI = 2;
 
-    // batas pesan = pesan paling lambat 3 hari sebelum acara
-    // sengaja lebih awal 1 hari dari batas bayar, biar yang pesan di hari terakhir masih sempet dateng ke toko
-    // contoh: acara tanggal 10, berarti paling lambat pesan tanggal 7, terus masih ada sisa waktu sampe tanggal 8 buat bayar
-    // contoh lain: hari ini 28 November, berarti tanggal acara paling cepet yang bisa dipilih 1 Desember
-    const MIN_HARI_PESAN = 3;
+    // pesan paling lambat H-2, artinya tanggal acara minimal 2 hari dari hari ini
+    // contoh: acara tanggal 10, berarti paling lambat pesan tanggal 8
+    // angkanya sama kayak batas bayar, jadi habis pesan pelanggan harus langsung dateng ke toko buat bayar
+    // contoh lain: hari ini 28 November, berarti tanggal acara paling cepet yang bisa dipilih 30 November
+    const MIN_HARI_PESAN = 2;
+
+    // pesan paling awal H-4, artinya tanggal acara maksimal 4 hari dari hari ini
+    // contoh: acara tanggal 10, berarti baru bisa pesan mulai tanggal 6
+    // contoh lain: hari ini 28 November, berarti tanggal acara paling jauh yang bisa dipilih 2 Desember
+    // jadi pelanggan bisa pesan dari H-4 sampai H-2 aja
+    const MAX_HARI_PESAN = 4;
+
+    // batas porsi per hari, ini total semua pesenan di tgl acara yg sama
+    // soalnya dapur ga mungkin masak sebanyak2nya dlm 1 hari, jd klo udh penuh org lain ga bisa pesen di tgl itu
+    // contoh: tgl 1 Desember udh kepesen 480 porsi, berarti sisa 20 porsi lagi
+    // klo mau ganti angkanya tinggal ganti di sini aja
+    const KAPASITAS_PORSI_HARIAN = 500;
+
+    // jam kirim cuma boleh di jam buka toko, jd gk bisa minta anter jam 12 malem
+    // formatnya jam:menit, klo mau ganti tinggal ganti di sini
+    const JAM_KIRIM_MULAI = '07:00';
+    const JAM_KIRIM_SELESAI = '20:00';
 
     // mulai masak = dapur baru boleh mulai masak 1 hari sebelum acara
     // jadi pesanan yang acaranya masih lama ga bisa langsung dimasak
@@ -96,6 +113,26 @@ class Order extends Model
         self::where('status_pesanan', 'menunggu_pembayaran')
             ->where('tanggal_acara', '<', $batas)
             ->update(['status_pesanan' => 'dibatalkan']);
+    }
+
+    // cara makenya Order::porsiTerpakai('2026-12-01'), hasilnya jumlah porsi yg udh kepesen di tgl itu
+    // pesenan yg dibatalin ga diitung, jd kuotanya balik lagi
+    // pesenan yg blm dibayar tetep diitung, soalnya kan udh "ngebooking" tempat dulu
+    // whereHas = cari item yg pesenannya (tabel orders) tgl acaranya sama kayak yg dicari
+    // whereDate = bandingin tanggalnya aja, jamnya ga ikut
+    // sum('jumlah_porsi') = jumlahin semua angka di kolom jumlah_porsi
+    public static function porsiTerpakai($tanggal)
+    {
+        return OrderItem::whereHas('order', function ($q) use ($tanggal) {
+            $q->whereDate('tanggal_acara', $tanggal)->where('status_pesanan', '!=', 'dibatalkan');
+        })->sum('jumlah_porsi');
+    }
+
+    // sisa porsi di suatu tgl = batas per hari dikurang yg udh kepesen
+    // max(0, ...) biar hasilnya ga pernah minus, paling kecil 0
+    public static function sisaPorsi($tanggal)
+    {
+        return max(0, self::KAPASITAS_PORSI_HARIAN - self::porsiTerpakai($tanggal));
     }
 
     // bikin kode pesanan, contoh ORD-20261127-001
