@@ -20,7 +20,7 @@
         <div class="col-12 col-lg-8">
             <div class="card border-light shadow-sm p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="card-title mb-0">Pembayaran Tunai</h5>
+                    <h5 class="card-title mb-0">Pembayaran Transfer</h5>
                     {{-- kalo pesanannya dibatalin padahal udah bayar, tampilin tulisan ini biar kasir inget harus balikin uang --}}
                     @if ($pembayaran->order->status_pesanan == 'dibatalkan')
                     <span class="badge-table failed">Pesanan Dibatalkan</span>
@@ -43,7 +43,11 @@
                         <input type="text" class="form-control-custom" value="Rp {{number_format($pembayaran->jumlah_bayar, 0, ',', '.')}}" readonly>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label-custom">Diterima Oleh</label>
+                        <label class="form-label-custom">Dibayar Lewat</label>
+                        <input type="text" class="form-control-custom" value="{{$pembayaran->metode->nama_metode ?? '-'}} {{$pembayaran->metode->nomor_rekening ?? ''}}" readonly>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label-custom">Dikonfirmasi Oleh</label>
                         <input type="text" class="form-control-custom" value="{{$pembayaran->verifier->nama ?? '-'}}" readonly>
                     </div>
                     <div class="col-md-6 mb-3">
@@ -51,6 +55,15 @@
                         <input type="text" class="form-control-custom" value="{{$pembayaran->tanggal_bayar->format('d-m-Y')}}" readonly>
                     </div>
                 </div>
+
+                @if ($pembayaran->order->bukti_transfer)
+                <label class="form-label-custom">Bukti Transfer</label>
+                <div class="mb-3">
+                    <a href="{{asset('storage/' . $pembayaran->order->bukti_transfer)}}" target="_blank">
+                        <img src="{{asset('storage/' . $pembayaran->order->bukti_transfer)}}" alt="Bukti transfer" class="img-fluid rounded border" style="max-height: 240px;">
+                    </a>
+                </div>
+                @endif
 
                 <h6 class="mt-2 mb-2">Isi Pesanan</h6>
                 <div class="table-responsive mb-3">

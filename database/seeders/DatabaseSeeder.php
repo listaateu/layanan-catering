@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             CateringPackageSeeder::class,
+            PaymentMethodSeeder::class,
             OrderSeeder::class,
         ]);
     }

@@ -4,14 +4,14 @@
 <div>
     <div class="page-header">
         <div>
-            <h1 class="page-title">Terima Pembayaran Tunai</h1>
+            <h1 class="page-title">Periksa Pembayaran</h1>
             <p class="page-subtitle">{{$pesanan->kode_order}}</p>
         </div>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="{{route('admin.dashboard')}}" class="text-decoration-none text-muted-green">Home</a></li>
                 <li class="breadcrumb-item"><a href="{{route('admin.pembayaran.table')}}" class="text-decoration-none text-muted-green">Pembayaran</a></li>
-                <li class="breadcrumb-item active text-main" aria-current="page">Terima</li>
+                <li class="breadcrumb-item active text-main" aria-current="page">Periksa</li>
             </ol>
         </nav>
     </div>
@@ -60,46 +60,71 @@
             </div>
         </div>
 
-        <!-- Form terima uang -->
+        <!-- Periksa bukti transfer -->
         <div class="col-12 col-lg-6">
             <div class="card border-light shadow-sm p-4 h-100">
-                <h5 class="card-title mb-4">Pembayaran Tunai</h5>
-                <div class="alert alert-warning">
-                    Pastikan uang yang diterima pas <strong>Rp {{number_format($pesanan->total_bayar, 0, ',', '.')}}</strong>.
-                    Setelah disimpan, pesanan langsung masuk antrean dapur.
+                <h5 class="card-title mb-4">Periksa Pembayaran</h5>
+
+                @if ($pesanan->status_bukti == 'menunggu')
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label-custom">Dibayar Lewat</label>
+                        <input type="text" class="form-control-custom" value="{{$pesanan->metode->nama_metode ?? '-'}} {{$pesanan->metode->nomor_rekening ?? ''}}" readonly>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label-custom">Nominal Harus Masuk</label>
+                        <input type="text" class="form-control-custom" value="Rp {{number_format($pesanan->total_bayar, 0, ',', '.')}}" readonly>
+                    </div>
                 </div>
 
-                <form action="{{route('admin.pembayaran.store', $pesanan->id_order)}}" method="post">
+                {{-- bukti transfer dari pelanggan, klik gambar untuk buka ukuran penuh --}}
+                <label class="form-label-custom">Bukti Transfer</label>
+                <div class="mb-3">
+                    <a href="{{asset('storage/' . $pesanan->bukti_transfer)}}" target="_blank">
+                        <img src="{{asset('storage/' . $pesanan->bukti_transfer)}}" alt="Bukti transfer" class="img-fluid rounded border" style="max-height: 280px;">
+                    </a>
+                </div>
+
+                <div class="alert alert-warning">
+                    Cocokkan dengan mutasi rekening / QRIS. Kalau cocok klik <strong>Setujui</strong>, pesanan langsung masuk antrean dapur.
+                </div>
+
+                <form action="{{route('admin.pembayaran.store', $pesanan->id_order)}}" method="post" onsubmit="return confirm('Setujui pembayaran ini?')" class="mb-4">
                     @csrf
-
-                    <div class="mb-3">
-                        <label for="jumlah_bayar" class="form-label-custom">Jumlah Uang Diterima <span class="text-danger">*</span></label>
-                        <div class="input-group-custom">
-                            <span class="input-group-text-custom">Rp</span>
-                            <input type="number" class="form-control-custom" name="jumlah_bayar" id="jumlah_bayar"
-                                value="{{old('jumlah_bayar', (int) $pesanan->total_bayar)}}" min="1" required>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        {{-- tanggal bayar otomatis hari ini, kasir tinggal ubah kalau perlu --}}
-                        <label for="tanggal_bayar" class="form-label-custom">Tanggal Bayar <span class="text-danger">*</span></label>
-                        <input type="date" class="form-control-custom" name="tanggal_bayar" id="tanggal_bayar"
-                            value="{{old('tanggal_bayar', date('Y-m-d'))}}" max="{{date('Y-m-d')}}" required>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label-custom">Diterima Oleh</label>
-                        <input type="text" class="form-control-custom" value="{{auth()->user()->nama}}" readonly>
-                    </div>
-
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn-custom btn-custom-primary">
-                            <i class="bi bi-check-lg"></i> Simpan Pembayaran
-                        </button>
-                        <a href="{{route('admin.pembayaran.table')}}" class="btn-custom btn-custom-light">Batal</a>
-                    </div>
+                    <button type="submit" class="btn-custom btn-custom-primary">
+                        <i class="bi bi-check-lg"></i> Setujui Pembayaran
+                    </button>
                 </form>
+
+                <hr>
+
+                {{-- kalau bukti salah / nominal tidak cocok, tolak dengan alasan. Pelanggan bisa upload ulang --}}
+                <form action="{{route('admin.pembayaran.tolak', $pesanan->id_order)}}" method="post">
+                    @csrf
+                    @method('PUT')
+                    <div class="mb-3">
+                        <label for="alasan_tolak" class="form-label-custom">Alasan Penolakan</label>
+                        <textarea class="form-control-custom" name="alasan_tolak" id="alasan_tolak" rows="2"
+                            placeholder="Contoh: Nominal transfer tidak sesuai" required>{{old('alasan_tolak')}}</textarea>
+                    </div>
+                    <button type="submit" class="btn-custom btn-custom-danger">
+                        <i class="bi bi-x-lg"></i> Tolak Bukti
+                    </button>
+                </form>
+
+                @elseif ($pesanan->status_bukti == 'ditolak')
+                <div class="alert alert-danger">
+                    Bukti sebelumnya sudah ditolak dengan alasan: <strong>{{$pesanan->alasan_tolak}}</strong>.<br>
+                    Menunggu pelanggan upload bukti yang baru.
+                </div>
+                <a href="{{route('admin.pembayaran.table')}}" class="btn-custom btn-custom-light">Kembali</a>
+
+                @else
+                <div class="alert alert-secondary">
+                    Pelanggan belum upload bukti transfer.
+                </div>
+                <a href="{{route('admin.pembayaran.table')}}" class="btn-custom btn-custom-light">Kembali</a>
+                @endif
             </div>
         </div>
     </div>

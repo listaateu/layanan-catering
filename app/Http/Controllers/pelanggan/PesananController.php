@@ -6,15 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\CateringPackage;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentMethod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PesananController extends Controller
 {
-    //index -> tampilin daftar pesanan milik pelanggan yang lagi login
+    //index -> tampilin daftar pesanan milik pelanggan yang sedang login
     public function index()
     {
-        // batalin dulu yang telat bayar, biar statusnya yang tampil udah paling baru
+        // batalin dulu yang telat bayar, biar status yang tampil sudah terbaru
         Order::batalkanKadaluarsa();
 
         $pesanan = Order::where('id_customer', Auth::user()->id_user)->latest()->get();
@@ -25,18 +28,18 @@ class PesananController extends Controller
     //create -> tampilin form pesan untuk paket yang dipilih
     public function create($id)
     {
-        // batalin dlu yg telat bayar, biar kuota yg ditampilin bener
+        // batalin dulu yang telat bayar, biar kuota yang ditampilin benar
         Order::batalkanKadaluarsa();
 
         $paket = CateringPackage::find($id);
 
-        // paket ga ada atau nonaktif ga boleh dipesan
+        // paket tidak ada atau nonaktif tidak boleh dipesan
         if (!$paket || $paket->status_aktif != 'aktif') {
             return redirect()->route('pelanggan.menu')->with('error', 'Paket tidak tersedia');
         }
 
-        // sisa kuota buat tiap tgl yg bisa dipilih (dari H-4 sampe H-2)
-        // hasilnya kayak ['2026-12-01' => 460, '2026-12-02' => 500, ...]
+        // sisa kuota tiap tanggal yang boleh dipilih (H-4 sampai H-2)
+        // hasilnya seperti ['2026-12-01' => 460, '2026-12-02' => 500]
         $kuota = [];
         for ($i = Order::MIN_HARI_PESAN; $i <= Order::MAX_HARI_PESAN; $i++) {
             $tanggal = date('Y-m-d', strtotime('+' . $i . ' days'));
@@ -49,16 +52,14 @@ class PesananController extends Controller
     //store -> simpan pesanan baru
     public function store(Request $request)
     {
-        // pelanggan cuma boleh pesan dari H-4 sampai H-2
-        // strtotime('+2 days') = tanggal 2 hari dari sekarang
-        // contoh: hari ini 28 November, berarti tanggal acara paling cepet 30 November (H-2) dan paling jauh 2 Desember (H-4)
-        // pesan error di bawah dibikin sendiri biar pelanggan tau tanggal berapa aja yang boleh dipilih
+        // tanggal acara yang boleh dipilih: paling cepat H-2, paling jauh H-4 dari hari ini
+        // contoh: hari ini 28 November, berarti 30 November sampai 2 Desember
         $tanggalMinimal = date('Y-m-d', strtotime('+' . Order::MIN_HARI_PESAN . ' days'));
         $tanggalMaksimal = date('Y-m-d', strtotime('+' . Order::MAX_HARI_PESAN . ' days'));
 
         $request->validate([
             'id_paket'      => 'required|exists:catering_packages,id_paket',
-            // max:1000 = paling banyak 1000 porsi sekali pesan, kalo mau ganti angka ganti di sini sama di input form (create.blade.php)
+            // maksimal 1000 porsi sekali pesan (angka yang sama ada di form create.blade.php)
             'jumlah_porsi'  => 'required|integer|min:1|max:1000',
             'tanggal_acara' => 'required|date|after_or_equal:' . $tanggalMinimal . '|before_or_equal:' . $tanggalMaksimal,
             'jam_kirim'     => 'required|date_format:H:i|after_or_equal:' . Order::JAM_KIRIM_MULAI . '|before_or_equal:' . Order::JAM_KIRIM_SELESAI,
@@ -72,7 +73,7 @@ class PesananController extends Controller
             'tanggal_acara.before_or_equal' => 'Pesan paling awal ' . Order::MAX_HARI_PESAN . ' hari sebelum acara, jadi tanggal acara paling jauh ' . date('d-m-Y', strtotime($tanggalMaksimal)),
         ]);
 
-        // batalin dlu yg telat bayar, biar kuotanya yg paling baru
+        // batalin dulu yang telat bayar, biar kuotanya yang terbaru
         Order::batalkanKadaluarsa();
 
         $paket = CateringPackage::find($request->id_paket);
@@ -85,8 +86,7 @@ class PesananController extends Controller
             return redirect()->back()->withInput()->with('error', 'Minimal pesan paket ini ' . $paket->min_porsi . ' porsi');
         }
 
-        // cek kuota tgl acara, klo porsinya kebanyakan ya ditolak
-        // sisa 0 berarti tgl itu udh penuh bgt, klo cm kurang berarti kasih tau sisanya berapa
+        // cek kuota di tanggal acara, kalau porsinya kebanyakan ditolak
         $sisa = Order::sisaPorsi($request->tanggal_acara);
 
         if ($request->jumlah_porsi > $sisa) {
@@ -104,7 +104,7 @@ class PesananController extends Controller
         // total = harga per porsi x jumlah porsi
         $total = $paket->harga_porsi * $request->jumlah_porsi;
 
-        // kode pesanan dibikin otomatis dari function buatKode di model Order, contoh ORD-20261127-001
+        // kode pesanan dibuat otomatis dari Order::buatKode(), contoh ORD-20261127-001
         $pesanan = Order::create([
             'id_customer'    => Auth::user()->id_user,
             'kode_order'     => Order::buatKode(),
@@ -115,7 +115,7 @@ class PesananController extends Controller
             'status_pesanan' => 'menunggu_pembayaran',
         ]);
 
-        // harga_satuan ikut disimpan, biar kalau harga paket berubah pesanan lama tetap aman
+        // harga_satuan ikut disimpan, jadi kalau harga paket berubah pesanan lama tetap aman
         OrderItem::create([
             'id_order'     => $pesanan->id_order,
             'id_paket'     => $paket->id_paket,
@@ -125,43 +125,107 @@ class PesananController extends Controller
         ]);
 
         return redirect()->route('pelanggan.pesanan.show', $pesanan->id_order)
-            ->with('success', 'Pesanan berhasil dibuat. Datang ke toko dan bayar tunai paling lambat ' . $pesanan->batas_bayar->format('d-m-Y') . ', sebutkan kode ' . $pesanan->kode_order);
+            ->with('success', 'Pesanan berhasil dibuat. Silakan transfer dan upload bukti paling lambat ' . $pesanan->batas_bayar->format('d-m-Y'));
     }
 
-    //show -> tampilin detail satu pesanan
+    //show -> tampilin detail satu pesanan + cara bayar
     public function show($id)
     {
-        Order::batalkanKadaluarsa();
+        Order::batalKanKadaluarsa();
 
-        // harus pesanan milik sendiri
-        $pesanan = Order::where('id_order', $id)->where('id_customer', Auth::user()->id_user)->first();
+        $pesanan = Order::where('id_order', $id)->where('id_customer', Auth::user()->id_user)->firstOrFail();
 
-        if (!$pesanan) {
-            abort(404);
-        }
+        // mengambil data metode pembayaran yang aktif
+        $metodes = PaymentMethod::where('status_aktif', 'aktif')->orderByDesc('jenis')->get();
 
-        return view('pelanggan.pages.pesanan.show', compact('pesanan'));
+        return view('pelanggan.pages.pesanan.show', compact('pesanan', 'metodes'));
     }
 
-    //batal -> batalin pesanan, cuma boleh kalo belum bayar
-    //kalo udah bayar tunai, batalinnya lewat admin di toko, soalnya uangnya harus dibalikin langsung
+    //uploadBukti -> pelanggan pilih metode lalu upload foto bukti transfer
+    public function uploadBukti(Request $request, Order $pesanan)
+    {
+        // pesanan orang lain tidak boleh diubah
+        if ($pesanan->id_customer != Auth::user()->id_user) {
+            abort(403);
+        }
+
+        // exists:...,status_aktif,aktif = metode harus ada dan masih aktif
+        $request->validate([
+            'id_metode'      => 'required|exists:payment_methods,id_metode,status_aktif,aktif',
+            'bukti_transfer' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'id_metode.required'      => 'Pilih metode pembayaran dulu',
+            'id_metode.exists'        => 'Metode pembayaran tidak tersedia',
+            'bukti_transfer.required' => 'Pilih foto bukti transfer dulu',
+            'bukti_transfer.image'    => 'File harus berupa gambar',
+            'bukti_transfer.max'      => 'Ukuran foto maksimal 2 MB',
+        ]);
+
+        Order::batalkanKadaluarsa();
+        $pesanan->refresh();
+
+        // bukti cuma boleh diupload selama masih menunggu pembayaran
+        if ($pesanan->status_pesanan != 'menunggu_pembayaran') {
+            return redirect()->route('pelanggan.pesanan.show', $pesanan->id_order)->with('error', 'Pesanan ini tidak sedang menunggu pembayaran');
+        }
+
+        // bukti yang sedang dicek admin tidak boleh dikirim ulang
+        if ($pesanan->status_bukti == 'menunggu') {
+            return redirect()->route('pelanggan.pesanan.show', $pesanan->id_order)->with('error', 'Bukti kamu sedang dicek admin');
+        }
+
+        // kalau sebelumnya ditolak lalu upload ulang, file bukti yang lama dihapus
+        if ($pesanan->bukti_transfer) {
+            Storage::disk('public')->delete($pesanan->bukti_transfer);
+        }
+
+        $filename = Str::lower($pesanan->kode_order) . '-' . time() . '.' . $request->file('bukti_transfer')->getClientOriginalExtension();
+        $path = $request->file('bukti_transfer')->storeAs('bukti', $filename, 'public');
+
+        $pesanan->update([
+            'bukti_transfer' => $path,
+            'id_metode'      => $request->id_metode,
+            'status_bukti'   => 'menunggu',
+            'alasan_tolak'   => null,
+        ]);
+
+        return redirect()->route('pelanggan.pesanan.show', $pesanan->id_order)->with('success', 'Bukti transfer terkirim, tunggu admin mengecek ya');
+    }
+
+    //batal -> batalin pesanan, cuma boleh kalau belum bayar
+    //kalau sudah bayar, batalinnya lewat admin di toko karena uangnya harus dikembalikan langsung
     public function batal(Order $pesanan)
     {
-        // pesanan orang lain ga boleh dibatalin
+        // pesanan orang lain tidak boleh dibatalkan
         if ($pesanan->id_customer != Auth::user()->id_user) {
             abort(403);
         }
 
         if ($pesanan->status_pesanan != 'menunggu_pembayaran') {
-            $pesan = $pesanan->status_pesanan == 'dibatalkan'
-                ? 'Pesanan ini sudah dibatalkan'
-                : 'Pesanan yang sudah dibayar hanya bisa dibatalkan lewat admin di toko';
+            if ($pesanan->status_pesanan == 'dibatalkan') {
+                $pesan = 'Pesanan ini sudah dibatalkan';
+            } else {
+                $pesan = 'Pesanan yang sudah dibayar hanya bisa dibatalkan lewat admin di toko';
+            }
 
             return redirect()->route('pelanggan.pesanan.show', $pesanan->id_order)->with('error', $pesan);
         }
 
+        // bukti sudah dikirim berarti uang kemungkinan sudah ditransfer, pengembaliannya lewat kasir di toko
+        if ($pesanan->status_bukti == 'menunggu') {
+            return redirect()->route('pelanggan.pesanan.show', $pesanan->id_order)
+                ->with('error', 'Bukti transfer kamu sedang dicek admin, jadi pesanan tidak bisa dibatalkan sendiri. Hubungi toko kalau ingin membatalkan dan meminta uang dikembalikan');
+        }
+
+        // pesanan batal sebelum dibayar, jadi foto bukti yang sudah diupload ikut dihapus
+        if ($pesanan->bukti_transfer) {
+            Storage::disk('public')->delete($pesanan->bukti_transfer);
+        }
+
         $pesanan->update([
             'status_pesanan' => 'dibatalkan',
+            'bukti_transfer' => null,
+            'status_bukti'   => 'belum',
         ]);
 
         return redirect()->route('pelanggan.pesanan.table')->with('success', 'Pesanan ' . $pesanan->kode_order . ' berhasil dibatalkan');

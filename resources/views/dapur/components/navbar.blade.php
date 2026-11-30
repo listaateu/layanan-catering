@@ -11,7 +11,7 @@
         </button>
     </div>
 
-    {{-- navbar ini memakai grid 3 kolom, grid-column: 3 = taruh profil di kolom paling kanan --}}
+    {{-- grid-column: 3 = taruh profil di kolom paling kanan --}}
     <div class="navbar-actions ms-auto" style="grid-column: 3;">
         <!-- Profile -->
         <div class="dropdown ms-2">
@@ -25,9 +25,15 @@
             <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown">
                 <li class="dropdown-header">Kepala Dapur</li>
                 <li>
-                    <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal"
-                        data-bs-target="#logoutModal"> <i class="bi bi-box-arrow-right"></i> Logout
-                    </a>
+                    {{-- logout harus form POST (bukan link) karena route logout pakai Route::post --}}
+                    {{-- @csrf = kunci keamanan yang wajib ada di setiap form POST --}}
+                    <form action="{{ route('logout') }}" method="post" class="m-0"
+                        onsubmit="return confirm('Yakin ingin logout?')">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
                 </li>
             </ul>
         </div>

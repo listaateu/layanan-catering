@@ -5,7 +5,7 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">Pembayaran</h1>
-            <p class="page-subtitle">Terima pembayaran tunai pelanggan yang datang ke toko.</p>
+            <p class="page-subtitle">Cek bukti transfer pelanggan lalu konfirmasi pembayarannya.</p>
         </div>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
@@ -39,6 +39,7 @@
                         <th>Tanggal Acara</th>
                         <th>Batas Bayar</th>
                         <th>Total Bayar</th>
+                        <th>Bukti</th>
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -55,8 +56,17 @@
                         <td>{{$item->batas_bayar->format('d-m-Y')}}</td>
                         <td class="table-amount">Rp {{number_format($item->total_bayar, 0, ',', '.')}}</td>
                         <td>
+                            @if ($item->status_bukti == 'menunggu')
+                            <span class="badge-table success">Perlu dicek</span>
+                            @elseif ($item->status_bukti == 'ditolak')
+                            <span class="badge-table failed">Ditolak</span>
+                            @else
+                            <span class="badge-table pending">Belum upload</span>
+                            @endif
+                        </td>
+                        <td>
                             <div class="d-flex justify-content-center gap-1">
-                                <a href="{{route('admin.pembayaran.create', $item->id_order)}}" class="table-btn-action" title="Terima pembayaran tunai">
+                                <a href="{{route('admin.pembayaran.create', $item->id_order)}}" class="table-btn-action" title="Periksa pembayaran">
                                     <i class="bi bi-cash-coin"></i>
                                 </a>
                             </div>
@@ -64,7 +74,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="text-center py-4">Tidak ada pesanan yang menunggu pembayaran</td>
+                        <td colspan="8" class="text-center py-4">Tidak ada pesanan yang menunggu pembayaran</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -78,7 +88,7 @@
     <!-- Sudah Dibayar -->
     <div class="table-card-custom">
         <div class="table-header-control">
-            <h5 class="mb-0">Pembayaran Diterima</h5>
+            <h5 class="mb-0">Pembayaran Terkonfirmasi</h5>
         </div>
         <div class="table-responsive">
             <table class="table-custom">
@@ -89,7 +99,7 @@
                         <th>Pelanggan</th>
                         <th>Jumlah Bayar</th>
                         <th>Tanggal Bayar</th>
-                        <th>Diterima Oleh</th>
+                        <th>Dikonfirmasi Oleh</th>
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>

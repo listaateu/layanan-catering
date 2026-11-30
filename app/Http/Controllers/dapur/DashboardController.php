@@ -15,11 +15,9 @@ class DashboardController extends Controller
         $siapKirim = ProductionSchedule::where('status_produksi', 'siap_kirim')->count();
         $terkirim = ProductionSchedule::where('status_produksi', 'terkirim')->count();
 
-        // sortBy = urutin hasilnya, di dalam function kita tentuin urutnya berdasarkan apa
-        // di sini diurutin dari tanggal acara yang paling dekat (tanggal acara ada di tabel orders, makanya lewat $item->order)
-        // take(5) = ambil 5 teratas aja
-        $kerjaan = ProductionSchedule::with('order')
-            ->where('status_produksi', '!=', 'terkirim')
+        // 5 pesanan yang belum terkirim, diurutkan dari tanggal acara terdekat
+        // tanggal acara ada di tabel orders, makanya lewat $item->order
+        $kerjaan = ProductionSchedule::where('status_produksi', '!=', 'terkirim')
             ->get()
             ->sortBy(function ($item) {
                 return $item->order->tanggal_acara;

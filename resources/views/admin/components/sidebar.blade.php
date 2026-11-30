@@ -36,6 +36,12 @@
                     </a>
                 </li>
                 <li class="sidebar-menu-item">
+                    <a class="sidebar-menu-link {{request()->routeIs('admin.metode*') ? 'active' : ''}}" href="{{route('admin.metode.table')}}">
+                        <i class="bi bi-bank"></i>
+                        <span>Rekening & QRIS</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
                     <a class="sidebar-menu-link {{request()->routeIs('admin.produksi*') ? 'active' : ''}}" href="{{route('admin.produksi.table')}}">
                         <i class="bi bi-fire"></i>
                         <span>Produksi</span>

@@ -1,215 +1,148 @@
-@include('admin.partials.head')
-<style>
-    :root {
-        --playfair: "Playfair Display";
-        --mulish: "Mulish";
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Masuk - Foody Catering</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-        --berry: #8c3b55;
-        --rose: #d9728f;
-        --soft-pink: #f4b8c8;
-        --blush: #fde4ec;
-        --cream: #fff8fa;
-    }
+    <!-- CSS Foody & Bootstrap -->
+    <link href="{{ asset('foody/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('foody/css/style.css') }}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
-    body {
-        font-family: var(--mulish), sans-serif;
-        background-color: var(--cream);
-    }
-
-    /* ===== Sisi kiri: foto catering ===== */
-    .foto {
-        min-height: 100vh;
-        background-color: var(--berry);
-        /* lapisan gelap di atas foto supaya tulisan putih tetap terbaca */
-        background-image:
-            linear-gradient(rgba(255, 255, 255, 0.55), rgba(60, 15, 35, 0.8)),
-            url('{{ asset("admin/spark/assets/images/login-catering.jpg") }}');
-        background-size: cover;
-        background-position: center;
-        color: white;
-        padding: 48px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-
-    .foto-brand {
-        font-family: var(--playfair), serif;
-        font-size: 22px;
-        font-weight: 700;
-    }
-
-    .foto-judul {
-        font-family: var(--playfair), serif;
-        font-size: 40px;
-        font-weight: 700;
-        line-height: 1.25;
-        max-width: 460px;
-        margin-bottom: 12px;
-    }
-
-    .foto-sub {
-        font-size: 15px;
-        max-width: 420px;
-        opacity: 0.9;
-        margin-bottom: 0;
-    }
-
-    /* ===== Sisi kanan: form ===== */
-    .sisi-form {
-        min-height: 100vh;
-        padding: 24px;
-    }
-
-    .login {
-        width: 100%;
-        max-width: 380px;
-    }
-
-    .logo {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, var(--soft-pink), var(--rose));
-        color: white;
-        font-size: 28px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 10px 20px rgba(217, 114, 143, 0.35);
-    }
-
-    .judul {
-        font-family: var(--playfair), serif;
-        color: var(--berry);
-        font-weight: 700;
-        font-size: 28px;
-    }
-
-    .sub {
-        color: var(--rose);
-        font-size: 14px;
-    }
-
-    .input-group-text {
-        background-color: var(--blush);
-        border: 2px solid var(--soft-pink);
-        border-right: none;
-        color: var(--rose);
-        border-radius: 15px 0 0 15px;
-    }
-
-    .form-control {
-        background-color: var(--cream);
-        border: 2px solid var(--soft-pink);
-        border-left: none;
-        border-radius: 0 15px 15px 0;
-        color: var(--berry);
-        font-size: 13px;
-        height: 3rem;
-    }
-
-    .form-control::placeholder {
-        color: #d9a0b3;
-        font-size: 13px;
-    }
-
-    .form-control:focus {
-        background-color: var(--cream);
-        border-color: var(--rose);
-        box-shadow: none;
-        color: var(--berry);
-    }
-
-    .input-group:focus-within .input-group-text {
-        border-color: var(--rose);
-    }
-
-    /* pesan error di bawah input */
-    .pesan-error {
-        color: #b3261e;
-        font-size: 12px;
-        margin: -8px 0 12px 4px;
-    }
-
-    .alert-danger,
-    .alert-success {
-        background-color: var(--blush);
-        border: 1px solid var(--rose);
-        color: var(--berry);
-        font-size: 13px;
-        border-radius: 12px;
-        margin: 0 0 12px 0 !important;
-        padding: 8px 14px;
-    }
-
-    .btn {
-        background-color: var(--rose);
-        height: 3rem;
-        font-size: 15px;
-        font-weight: 600;
-        border-radius: 15px;
-        color: white;
-        border: 2px solid var(--rose);
-    }
-
-    .btn:hover {
-        background-color: var(--berry);
-        border: 2px solid var(--berry);
-        color: white;
-    }
-
-    .footer-text {
-        color: var(--rose);
-        font-size: 12px;
-    }
-</style>
-
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Open Sans', sans-serif;
+            background-color: #ffffff;
+        }
+        /* Sisi Kiri: Background Gambar Full Tinggi */
+        .auth-bg-left {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(60, 184, 21, 0.6)), url("{{ asset('foody/img/carousel-1.jpg') }}") center center no-repeat;
+            background-size: cover;
+            height: 100vh;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 4rem;
+        }
+        /* Sisi Kanan: Form Masuk Full Screen */
+        .auth-form-right {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+        .form-container {
+            width: 100%;
+            max-width: 420px;
+        }
+        .btn-foody-main {
+            background-color: #3CB815;
+            border-color: #3CB815;
+            color: #ffffff;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-foody-main:hover {
+            background-color: #329b11;
+            border-color: #329b11;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(60, 184, 21, 0.3);
+            color: #ffffff;
+        }
+        .text-foody-green { color: #3CB815 !important; }
+        .text-foody-orange { color: #F65005 !important; }
+        .form-control:focus {
+            border-color: #3CB815;
+            box-shadow: 0 0 0 0.25rem rgba(60, 184, 21, 0.15);
+        }
+    </style>
+</head>
 <body>
-    <div class="row g-0 min-vh-100">
-        <!-- Kiri: foto (disembunyikan di layar kecil) -->
-        <div class="col-lg-7 d-none d-lg-flex foto">
-            <div class="foto-brand">
-                <i class="bi bi-cup-hot-fill me-2"></i>Layanan Catering
+
+<div class="container-fluid p-0">
+    <div class="row g-0">
+
+        <!-- Bagian Kiri: Banner Visual Menarik (Desktop) -->
+        <div class="col-lg-7 d-none d-lg-flex auth-bg-left position-relative">
+            <div class="position-absolute top-0 start-0 p-5">
+                <h3 class="fw-bold text-white mb-0">F<span style="color: #F65005;">oo</span>dy</h3>
             </div>
-            <div>
-                <h2 class="foto-judul">Hidangan untuk setiap acara, tertata dalam satu tempat.</h2>
-                <p class="foto-sub">Pesan, kelola, dan pantau catering dalam satu tempat.</p>
+            <div class="mb-4">
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3">100% Organik & Segar</span>
+                <h1 class="display-5 fw-bold text-white mb-2">Nikmati Katering Sehat & Berkualitas</h1>
+                <p class="text-white-50 lead">Pesan menu favoritmu untuk berbagai acara dengan mudah dan cepat langsung dari genggaman.</p>
             </div>
         </div>
-        <!-- Kiri -->
 
-        <!-- Kanan: form login -->
-        <div class="col-lg-5 d-flex align-items-center justify-content-center sisi-form">
-            <div class="login">
-                <div class="logo bi bi-cup-hot-fill d-lg-none mb-3"></div>
-                <h1 class="judul mb-1">Selamat Datang</h1>
-                <p class="sub mb-4">Silakan masuk untuk melanjutkan</p>
+        <!-- Bagian Kanan: Form Masuk Full Screen -->
+        <div class="col-lg-5 auth-form-right">
+            <div class="form-container">
 
-                <form id="content" action="{{ route('authenticate') }}" method="post">
+                <div class="mb-4 text-center text-lg-start">
+                    <h2 class="fw-bold text-foody-green mb-1">Selamat Datang! 👋</h2>
+                    <p class="text-muted small">Silakan masuk untuk melanjutkan pesanan katering Anda.</p>
+                </div>
+
+                <!-- Bagian Error yang sudah disesuaikan -->
+                @if ($errors->any())
+                    <div class="mb-3 p-3 rounded bg-light border-start border-danger border-4 text-danger small">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
+
+                <form action="{{ url('/login') }}" method="POST">
                     @csrf
-                    <div class="input-group mb-3">
-                        <span class="input-group-text bi bi-envelope"></span>
-                        <input class="form form-control" type="email" name="email" value="{{ old('email') }}" placeholder="Email">
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold small text-secondary">Alamat Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                            <input type="email" name="email" id="email" class="form-control bg-light border-start-0 py-2" placeholder="nama@email.com" value="{{ old('email') }}" required autofocus>
+                        </div>
                     </div>
 
-                    <div class="input-group mb-3">
-                        <span class="input-group-text bi bi-lock"></span>
-                        <input class="form form-control" type="password" name="password" placeholder="Password">
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold small text-secondary">Kata Sandi</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                            <input type="password" name="password" id="password" class="form-control bg-light border-start-0 py-2" placeholder="Masukkan kata sandi" required>
+                        </div>
                     </div>
 
-                    @include('admin.components.alert')
-                    <button type="submit" class="btn w-100 mt-2 bi bi-box-arrow-in-right"><span class="mx-2">Sign In</span></button>
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-foody-main py-3 rounded-pill shadow-sm">
+                            Masuk ke Akun
+                        </button>
+                    </div>
                 </form>
 
-                {{-- link untuk pelanggan yang belum punya akun --}}
-                <p class="text-center mt-3 mb-0 small">Belum punya akun? <a href="{{ route('register') }}">Daftar di sini</a></p>
-                <p class="text-center mt-1 mb-0 small"><a href="{{ route('pelanggan.beranda') }}">Kembali ke beranda</a></p>
+                <div class="text-center mt-4">
+                    <p class="small text-muted mb-2">
+                        Belum punya akun?
+                        <a href="{{ url('/register') }}" class="text-foody-orange fw-bold text-decoration-none">Daftar Sekarang</a>
+                    </p>
+                    <a href="{{ url('/') }}" class="small text-muted text-decoration-none">
+                        <i class="bi bi-arrow-left"></i> Kembali ke Beranda Utama
+                    </a>
+                </div>
 
-                <p class="footer-text text-center mt-4 mb-0">&copy; {{ date('Y') }} Layanan Catering</p>
             </div>
         </div>
-        <!-- Kanan -->
+
     </div>
-    @include('admin.partials.script')
+</div>
+
 </body>
+</html>

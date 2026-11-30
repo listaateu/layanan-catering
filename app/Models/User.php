@@ -19,6 +19,7 @@ class User extends Authenticatable
         'email',
         'password',
         'nomor_telepon',
+        'jenis_kelamin',
         'alamat',
         'role',
     ];
@@ -32,19 +33,4 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
-
-    public function orders()
-    {
-        return $this->hasMany(Order::class, 'id_customer', 'id_user');
-    }
-
-    public function payments()
-    {
-        return $this->hasMany(Payment::class, 'verified_by', 'id_user');
-    }
-
-    public function productionSchedules()
-    {
-        return $this->hasMany(ProductionSchedule::class, 'handled_by', 'id_user');
-    }
 }

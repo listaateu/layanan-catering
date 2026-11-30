@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -20,6 +19,7 @@ class AuthController extends Controller
     //authenticate -> proses login
     public function authenticate(Request $request)
     {
+        // validasi email dan password
         $validator = Validator::make($request->all(), [
             'email' => 'required|email',
             'password' => 'required'
@@ -36,28 +36,22 @@ class AuthController extends Controller
         if (Auth::attempt($request->only(['email', 'password']))) {
             $request->session()->regenerate();
 
-            // admin kasir ke dashboard admin
+            $pesan = 'Login berhasil. Selamat Datang, ' . Auth::user()->nama;
+
+            // cek role, tiap role punya halaman sendiri
             if (Auth::user()->role === 'admin_kasir') {
-                return redirect()->route('admin.dashboard')->with(['success' => 'Login berhasil. Selamat Datang, ' . Auth::user()->nama]);
+                return redirect()->route('admin.dashboard')->with('success', $pesan);
             }
 
-            // kepala dapur ke dashboard dapur
             if (Auth::user()->role === 'kepala_dapur') {
-                return redirect()->route('dapur.dashboard')->with(['success' => 'Login berhasil. Selamat Datang, ' . Auth::user()->nama]);
+                return redirect()->route('dapur.dashboard')->with('success', $pesan);
             }
 
-            // intended() = balik ke halaman yang tadi mau dibuka sebelum disuruh login (misal form pesan)
-            // kalau ga ada halaman yang diingat, ya ke beranda
-            if (Auth::user()->role === 'pelanggan') {
-                return redirect()->intended(route('pelanggan.beranda'))->with(['success' => 'Login berhasil. Selamat Datang, ' . Auth::user()->nama]);
-            }
-
-            // role lain dikeluarin lagi biar ga error
-            Auth::logout();
-
-            return redirect()->route('login')->with('error', 'Halaman untuk akun ini belum tersedia');
+            // sisanya pelanggan
+            return redirect()->route('pelanggan.beranda')->with('success', $pesan);
         }
 
+        // email atau password salah
         return redirect()->back()->with('error', 'Email / Password yang anda masukkan salah. Silahkan coba lagi!');
     }
 
@@ -75,15 +69,17 @@ class AuthController extends Controller
             'email'         => 'required|email|unique:users,email',
             'password'      => 'required|min:8|confirmed',
             'nomor_telepon' => 'required|numeric|digits_between:8,20',
+            'jenis_kelamin' => 'required|in:L,P',
             'alamat'        => 'required|string',
         ]);
 
-        // role langsung pelanggan, jadi lewat form ini ga bisa daftar jadi admin
+        // role langsung diisi pelanggan, jadi lewat form ini tidak bisa daftar jadi admin
         User::create([
             'nama'          => $request->nama,
             'email'         => $request->email,
             'password'      => Hash::make($request->password),
             'nomor_telepon' => $request->nomor_telepon,
+            'jenis_kelamin' => $request->jenis_kelamin,
             'alamat'        => $request->alamat,
             'role'          => 'pelanggan',
         ]);

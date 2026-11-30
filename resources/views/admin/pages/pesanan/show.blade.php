@@ -66,7 +66,7 @@
                     <div>
                         <input type="text" class="form-control-custom mb-2" value="Belum bayar, batas bayar {{$pesanan->batas_bayar->format('d-m-Y')}}" readonly>
                         <a href="{{route('admin.pembayaran.create', $pesanan->id_order)}}" class="btn-custom btn-custom-primary">
-                            <i class="bi bi-cash-coin"></i> Terima Pembayaran Tunai
+                            <i class="bi bi-cash-coin"></i> Periksa Pembayaran
                         </a>
                     </div>
                     @else

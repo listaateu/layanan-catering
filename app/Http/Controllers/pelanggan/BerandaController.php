@@ -28,7 +28,7 @@ class BerandaController extends Controller
     {
         $paket = CateringPackage::find($id);
 
-        // paket ga ada atau sudah nonaktif, balik ke daftar menu
+        // paket tidak ada atau sudah nonaktif, balik ke daftar menu
         if (!$paket || $paket->status_aktif != 'aktif') {
             return redirect()->route('pelanggan.menu')->with('error', 'Paket tidak ditemukan');
         }

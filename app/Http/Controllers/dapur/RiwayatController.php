@@ -18,7 +18,6 @@ class RiwayatController extends Controller
     //show -> tampilin detail satu riwayat
     public function show($id)
     {
-        // findOrFail = kalo datanya ga ada langsung muncul halaman 404
         $produksi = ProductionSchedule::findOrFail($id);
 
         return view('dapur.pages.riwayat.show', compact('produksi'));

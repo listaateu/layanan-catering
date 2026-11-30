@@ -19,8 +19,8 @@ class ProduksiController extends Controller
             $produksi = ProductionSchedule::get();
         }
 
-        // sortBy = buat ngurutin, sama kayak yang di dashboard dapur
-        // urutannya dari tanggal acara yang paling deket, kalo tanggalnya sama dari jam kirim yang paling pagi
+        // sortBy = urutin hasilnya: tanggal acara terdekat dulu, kalau sama dari jam kirim terpagi
+        // tanggal dan jam ada di tabel orders, makanya lewat $item->order
         $produksi = $produksi->sortBy(function ($item) {
             return $item->order->tanggal_acara->format('Y-m-d') . ' ' . $item->order->jam_kirim;
         });

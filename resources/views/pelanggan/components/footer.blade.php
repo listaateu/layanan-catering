@@ -21,18 +21,10 @@
             </div>
         </div>
     </div>
-    <div class="container-fluid copyright">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-                    &copy; {{ date('Y') }} <a href="{{route('pelanggan.beranda')}}">Layanan Catering</a>, All Right Reserved.
-                </div>
-                <div class="col-md-6 text-center text-md-end">
-                    {{-- kredit template (HTML Codex) jangan dihapus karena syarat lisensi template --}}
-                    Designed By <a href="https://htmlcodex.com" target="_blank">HTML Codex</a>
-                    <br>Distributed By: <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
-                </div>
-            </div>
+    {{-- kredit template (HTML Codex) harus tetap ada sesuai lisensi template, jadi dibuat sekecil mungkin --}}
+    <div class="container-fluid copyright py-3">
+        <div class="container text-center">
+            <small>Template by <a href="https://htmlcodex.com" target="_blank">HTML Codex</a></small>
         </div>
     </div>
 </div>

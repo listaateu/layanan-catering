@@ -6,13 +6,20 @@
     <div id="header-carousel" class="carousel slide">
         <div class="carousel-inner">
             <div class="carousel-item active">
-                <img class="w-100" src="{{asset('foody/img/carousel-1.jpg')}}" alt="Layanan Catering">
+                <img class="w-100" src="{{asset('foody/img/banner.jpg')}}" alt="Layanan Catering">
                 <div class="carousel-caption">
                     <div class="container">
                         <div class="row justify-content-start">
                             <div class="col-lg-7">
-                                <h1 class="display-2 mb-3 animated slideInDown">Catering Lezat untuk Setiap Acara</h1>
-                                <p class="fs-5 mb-4">Pilih paket menu favoritmu, kami yang menyiapkan dan mengantar.</p>
+                                {{-- tulisan putih tebal + bayangan gelap, supaya terbaca di atas foto tanpa perlu menutup foto --}}
+                                <h1 class="display-3 mb-3 animated slideInDown"
+                                    style="font-family: 'Poppins', sans-serif; font-weight: 800; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.6), 0 4px 18px rgba(0,0,0,0.55);">
+                                    Catering Lezat untuk Setiap Acara
+                                </h1>
+                                <p class="fs-5 mb-4"
+                                    style="font-family: 'Poppins', sans-serif; font-weight: 500; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.6), 0 3px 12px rgba(0,0,0,0.5);">
+                                    Pilih paket menu favoritmu, kami yang menyiapkan dan mengantar.
+                                </p>
                                 <a href="{{route('pelanggan.menu')}}" class="btn btn-primary rounded-pill py-sm-3 px-sm-5">Lihat Menu</a>
                                 <a href="#cara-pesan" class="btn btn-secondary rounded-pill py-sm-3 px-sm-5 ms-3">Cara Memesan</a>
                             </div>
@@ -70,7 +77,7 @@
                 </div>
                 <div class="d-flex mb-3">
                     <span class="btn-sm-square bg-primary text-white rounded-circle me-3 flex-shrink-0">3</span>
-                    <p class="mb-0">Datang ke toko dan bayar tunai ke kasir (sebutkan kode pesananmu) paling lambat {{\App\Models\Order::BATAS_BAYAR_HARI}} hari sebelum acara. Setelah dibayar, pesananmu masuk antrean dapur.</p>
+                    <p class="mb-0">Bayar lewat transfer bank atau QRIS, lalu upload bukti transfer paling lambat {{\App\Models\Order::BATAS_BAYAR_HARI}} hari sebelum acara. Setelah dikonfirmasi admin, pesananmu masuk antrean dapur.</p>
                 </div>
                 <a href="{{route('pelanggan.menu')}}" class="btn btn-primary rounded-pill py-3 px-5 mt-3">Mulai Pesan</a>
             </div>

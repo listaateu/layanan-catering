@@ -11,12 +11,12 @@ class CekPelanggan
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // guest() = sama kayak redirect biasa ke login, tapi halaman yang tadi mau dibuka diingat
-        // jadi habis login pelanggan langsung dibawa balik ke halaman itu (dipakai intended() di AuthController)
+        // belum login, suruh login dulu
         if (!Auth::check()) {
-            return redirect()->guest(route('login'))->with('error', 'Silahkan login terlebih dahulu');
+            return redirect()->route('login')->with('error', 'Silahkan login terlebih dahulu');
         }
 
+        // sudah login tapi bukan pelanggan
         if (Auth::user()->role !== 'pelanggan') {
             abort(403, 'Anda tidak memiliki akses ke halaman ini!');
         }

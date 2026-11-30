@@ -88,7 +88,7 @@
                         </div>
 
                         <p class="text-muted mb-1">Total bayar dihitung otomatis: harga per porsi x jumlah porsi.</p>
-                        <p class="text-muted">Pembayaran tunai di toko. Setelah pesan, langsung datang ke toko untuk bayar (paling lambat {{\App\Models\Order::BATAS_BAYAR_HARI}} hari sebelum tanggal acara), kalau tidak pesanan otomatis dibatalkan.</p>
+                        <p class="text-muted">Pembayaran lewat transfer bank / QRIS. Setelah pesan, upload bukti transfer di halaman detail pesanan (paling lambat {{\App\Models\Order::BATAS_BAYAR_HARI}} hari sebelum tanggal acara), kalau tidak pesanan otomatis dibatalkan.</p>
 
                         <button type="submit" class="btn btn-primary rounded-pill py-3 px-5 me-2 mb-2">Buat Pesanan</button>
                         <a href="{{route('pelanggan.menu')}}" class="btn btn-outline-primary rounded-pill py-3 px-5 mb-2">Batal</a>

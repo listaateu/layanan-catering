@@ -18,15 +18,13 @@ class ProductionSchedule extends Model
         'status_produksi',
     ];
 
-    // accessor = function get...Attribute, dipanggil kayak kolom: $produksi->status_label
-    // fungsinya ngubah "sedang_dimasak" jadi "Sedang Dimasak"
+    // "sedang_dimasak" jadi "Sedang Dimasak", dipanggil pakai $produksi->status_label
     public function getStatusLabelAttribute()
     {
         return ucwords(str_replace('_', ' ', $this->status_produksi));
     }
 
-    // dipanggil pakai $produksi->status_badge
-    // fungsinya nentuin warna label: kuning (pending) kalau belum jadi, hijau (success) kalau sudah
+    // warna label: kuning (pending) kalau belum jadi, hijau (success) kalau sudah
     public function getStatusBadgeAttribute()
     {
         if ($this->status_produksi == 'antrean_dapur' || $this->status_produksi == 'sedang_dimasak') {

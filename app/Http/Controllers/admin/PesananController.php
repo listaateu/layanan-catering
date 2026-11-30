@@ -11,7 +11,7 @@ class PesananController extends Controller
     //index -> tampilin daftar pesanan, bisa difilter status dan dicari pakai kode order
     public function index(Request $request)
     {
-        // batalin dulu yang telat bayar, biar statusnya yang tampil udah paling baru
+        // batalin dulu yang telat bayar, biar status yang tampil sudah terbaru
         Order::batalkanKadaluarsa();
 
         $status = $request->status;
@@ -23,8 +23,7 @@ class PesananController extends Controller
             $query->where('status_pesanan', $status);
         }
 
-        // cari kode order, ga harus ngetik lengkap, ketik 001 aja udah ketemu
-        // like = cari yang ada kata itu di dalam kodenya
+        // like = cari yang mengandung kata itu, jadi ketik 001 saja sudah ketemu
         if ($cari) {
             $query->where('kode_order', 'like', '%' . $cari . '%');
         }
@@ -37,7 +36,6 @@ class PesananController extends Controller
     //show -> tampilin detail satu pesanan
     public function show($id)
     {
-        // findOrFail = kalo datanya ga ada langsung muncul halaman 404
         $pesanan = Order::findOrFail($id);
 
         return view('admin.pages.pesanan.show', compact('pesanan'));
@@ -46,9 +44,7 @@ class PesananController extends Controller
     //batal -> batalin pesanan
     public function batal(Order $pesanan)
     {
-        // pesanan yang sudah dimasak atau selesai ga bisa dibatalin
-        // kalo udah bayar, data pembayarannya tetep disimpen buat catatan
-        // uangnya dibalikin kasir langsung ke pelanggan
+        // pesanan yang sudah dimasak atau selesai tidak bisa dibatalkan
         if (!in_array($pesanan->status_pesanan, ['menunggu_pembayaran', 'terkonfirmasi'])) {
             return redirect()->route('admin.pesanan.show', $pesanan->id_order)
                 ->with('error', 'Pesanan dengan status ini tidak bisa dibatalkan');
@@ -63,6 +59,13 @@ class PesananController extends Controller
             'status_pesanan' => 'dibatalkan',
         ]);
 
-        return redirect()->route('admin.pesanan.table')->with('success', 'Pesanan ' . $pesanan->kode_order . ' berhasil dibatalkan' . ($pesanan->payment ? '. Jangan lupa kembalikan uang pelanggan Rp ' . number_format($pesanan->payment->jumlah_bayar, 0, ',', '.') : ''));
+        $pesan = 'Pesanan ' . $pesanan->kode_order . ' berhasil dibatalkan';
+
+        // data pembayaran tetap disimpan sebagai catatan, uangnya dikembalikan kasir langsung ke pelanggan
+        if ($pesanan->payment) {
+            $pesan = $pesan . '. Jangan lupa kembalikan uang pelanggan Rp ' . number_format($pesanan->payment->jumlah_bayar, 0, ',', '.');
+        }
+
+        return redirect()->route('admin.pesanan.table')->with('success', $pesan);
     }
 }

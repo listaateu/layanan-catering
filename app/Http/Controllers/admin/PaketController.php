@@ -26,20 +26,18 @@ class PaketController extends Controller
     //store -> simpan paket baru
     public function store(Request $request)
     {
+        // harga maksimal 1 juta per porsi supaya total pesanan tetap muat di kolom database
+        // min_porsi maksimal 1000 = sama dengan batas maksimal pesanan pelanggan
         $request->validate([
             'nama_paket'   => 'required|string|max:255',
             'deskripsi'    => 'nullable|string',
-            // max:1000000 = harga per porsi paling mahal 1 juta, biar total pesanan ga kegedean buat kolom di database
-            // (1000 porsi x 1 juta = 1 miliar, masih muat)
             'harga_porsi'  => 'required|numeric|min:1|max:1000000',
-            // min_porsi max 1000 biar sama kayak batas maksimal pesan pelanggan (1000 porsi)
-            // kalo lebih dari itu, paketnya ga bakal bisa dipesan siapa-siapa
             'min_porsi'    => 'required|integer|min:1|max:1000',
             'gambar_paket' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'status_aktif' => 'required|in:aktif,nonaktif',
         ], [
             'harga_porsi.max' => 'Harga per porsi maksimal Rp 1.000.000',
-            'min_porsi.max'   => 'Minimal porsi maksimal 1000, sama kayak batas maksimal pesanan pelanggan',
+            'min_porsi.max'   => 'Minimal porsi maksimal 1000, sama seperti batas maksimal pesanan pelanggan',
         ]);
 
         // gambar boleh kosong
@@ -63,10 +61,10 @@ class PaketController extends Controller
         return redirect()->route('admin.paket.table')->with('success', 'Paket menu baru berhasil ditambahkan');
     }
 
-    //edit -> tampilin form ubah paket (sudah keisi data lama)
+    //edit -> tampilin form ubah paket
     public function edit($id)
     {
-        // findOrFail = kalo datanya ga ada langsung muncul halaman 404
+        // findOrFail = kalau datanya tidak ada langsung muncul halaman 404
         $paket = CateringPackage::findOrFail($id);
 
         return view('admin.pages.paket.update', compact('paket'));
@@ -78,20 +76,16 @@ class PaketController extends Controller
         $request->validate([
             'nama_paket'   => 'required|string|max:255',
             'deskripsi'    => 'nullable|string',
-            // max:1000000 = harga per porsi paling mahal 1 juta, biar total pesanan ga kegedean buat kolom di database
-            // (1000 porsi x 1 juta = 1 miliar, masih muat)
             'harga_porsi'  => 'required|numeric|min:1|max:1000000',
-            // min_porsi max 1000 biar sama kayak batas maksimal pesan pelanggan (1000 porsi)
-            // kalo lebih dari itu, paketnya ga bakal bisa dipesan siapa-siapa
             'min_porsi'    => 'required|integer|min:1|max:1000',
             'gambar_paket' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'status_aktif' => 'required|in:aktif,nonaktif',
         ], [
             'harga_porsi.max' => 'Harga per porsi maksimal Rp 1.000.000',
-            'min_porsi.max'   => 'Minimal porsi maksimal 1000, sama kayak batas maksimal pesanan pelanggan',
+            'min_porsi.max'   => 'Minimal porsi maksimal 1000, sama seperti batas maksimal pesanan pelanggan',
         ]);
 
-        // kalau ga upload gambar baru, pakai gambar lama
+        // kalau tidak upload gambar baru, pakai gambar lama
         $gambar = $paket->gambar_paket;
 
         if ($request->hasFile('gambar_paket')) {
@@ -115,7 +109,7 @@ class PaketController extends Controller
     //destroy -> hapus paket
     public function destroy(CateringPackage $paket)
     {
-        // paket yang sudah pernah dipesan ga boleh dihapus
+        // paket yang sudah pernah dipesan tidak boleh dihapus
         if ($paket->orderItems->count() > 0) {
             return redirect()->route('admin.paket.table')->with('error', 'Paket tidak bisa dihapus karena sudah dipakai di pesanan');
         }

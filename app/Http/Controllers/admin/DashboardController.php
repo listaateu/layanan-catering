@@ -11,21 +11,19 @@ class DashboardController extends Controller
     //index -> tampilin dashboard (ringkasan data)
     public function index()
     {
-        // batalin dulu pesanan yang telat bayar, biar angka di dashboard ga salah
+        // batalin dulu pesanan yang telat bayar, biar angkanya benar
         Order::batalkanKadaluarsa();
-
-        $user = auth()->user();
 
         $totalPaket = CateringPackage::count();
         $totalPesanan = Order::count();
-
-        // pesanan yang belum dibayar tunai
         $belumBayar = Order::where('status_pesanan', 'menunggu_pembayaran')->count();
 
-        // pendapatan = total pesanan yang sudah dibayar (bukan yang dibatalkan)
+        // pendapatan = total pesanan yang sudah dibayar (yang dibatalkan tidak dihitung)
         $totalPendapatan = Order::whereIn('status_pesanan', ['terkonfirmasi', 'diproses', 'selesai'])->sum('total_bayar');
 
         // 5 pesanan terbaru
+        //tolong ambilkan data pesanan dari database order,
+        //terus urutkan dari yang paling baru dibuat dn batasin cuma ambil 5 data aja
         $pesananBaru = Order::latest()->take(5)->get();
 
         // acara 7 hari ke depan yang sudah dibayar dan belum selesai
@@ -38,7 +36,6 @@ class DashboardController extends Controller
             ->get();
 
         return view('admin.pages.dashboard', compact(
-            'user',
             'totalPaket',
             'totalPesanan',
             'belumBayar',

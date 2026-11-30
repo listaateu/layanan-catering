@@ -1,235 +1,163 @@
-@include('admin.partials.head')
-<style>
-    :root {
-        --playfair: "Playfair Display";
-        --mulish: "Mulish";
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Daftar - Foody Catering</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-        --berry: #8c3b55;
-        --rose: #d9728f;
-        --soft-pink: #f4b8c8;
-        --blush: #fde4ec;
-        --cream: #fff8fa;
-    }
+    <!-- Bootstrap CSS -->
+    <link href="{{ asset('foody/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
-    body {
-        font-family: var(--mulish), sans-serif;
-        background-color: var(--cream);
-    }
-
-    /* ===== Sisi kiri: foto catering ===== */
-    .foto {
-        min-height: 100vh;
-        background-color: var(--berry);
-        /* lapisan gelap di atas foto supaya tulisan putih tetap terbaca */
-        background-image:
-            linear-gradient(rgba(255, 255, 255, 0.55), rgba(60, 15, 35, 0.8)),
-            url('{{ asset("admin/spark/assets/images/login-catering.jpg") }}');
-        background-size: cover;
-        background-position: center;
-        color: white;
-        padding: 48px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-
-    .foto-brand {
-        font-family: var(--playfair), serif;
-        font-size: 22px;
-        font-weight: 700;
-    }
-
-    .foto-judul {
-        font-family: var(--playfair), serif;
-        font-size: 40px;
-        font-weight: 700;
-        line-height: 1.25;
-        max-width: 460px;
-        margin-bottom: 12px;
-    }
-
-    .foto-sub {
-        font-size: 15px;
-        max-width: 420px;
-        opacity: 0.9;
-        margin-bottom: 0;
-    }
-
-    /* ===== Sisi kanan: form ===== */
-    .sisi-form {
-        min-height: 100vh;
-        padding: 24px;
-    }
-
-    .login {
-        width: 100%;
-        max-width: 380px;
-    }
-
-    .logo {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, var(--soft-pink), var(--rose));
-        color: white;
-        font-size: 28px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 10px 20px rgba(217, 114, 143, 0.35);
-    }
-
-    .judul {
-        font-family: var(--playfair), serif;
-        color: var(--berry);
-        font-weight: 700;
-        font-size: 28px;
-    }
-
-    .sub {
-        color: var(--rose);
-        font-size: 14px;
-    }
-
-    .input-group-text {
-        background-color: var(--blush);
-        border: 2px solid var(--soft-pink);
-        border-right: none;
-        color: var(--rose);
-        border-radius: 15px 0 0 15px;
-    }
-
-    .form-control {
-        background-color: var(--cream);
-        border: 2px solid var(--soft-pink);
-        border-left: none;
-        border-radius: 0 15px 15px 0;
-        color: var(--berry);
-        font-size: 13px;
-        height: 3rem;
-    }
-
-    .form-control::placeholder {
-        color: #d9a0b3;
-        font-size: 13px;
-    }
-
-    .form-control:focus {
-        background-color: var(--cream);
-        border-color: var(--rose);
-        box-shadow: none;
-        color: var(--berry);
-    }
-
-    .input-group:focus-within .input-group-text {
-        border-color: var(--rose);
-    }
-
-    /* pesan error di bawah input */
-    .pesan-error {
-        color: #b3261e;
-        font-size: 12px;
-        margin: -8px 0 12px 4px;
-    }
-
-    .alert-danger,
-    .alert-success {
-        background-color: var(--blush);
-        border: 1px solid var(--rose);
-        color: var(--berry);
-        font-size: 13px;
-        border-radius: 12px;
-        margin: 0 0 12px 0 !important;
-        padding: 8px 14px;
-    }
-
-    .btn {
-        background-color: var(--rose);
-        height: 3rem;
-        font-size: 15px;
-        font-weight: 600;
-        border-radius: 15px;
-        color: white;
-        border: 2px solid var(--rose);
-    }
-
-    .btn:hover {
-        background-color: var(--berry);
-        border: 2px solid var(--berry);
-        color: white;
-    }
-
-    .footer-text {
-        color: var(--rose);
-        font-size: 12px;
-    }
-</style>
-
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Open Sans', sans-serif;
+            background-color: #ffffff;
+        }
+        .main-wrapper {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+        /* Sisi Kiri: Gambar Background Full Tinggi */
+        .left-image-side {
+            flex: 1;
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(246, 80, 5, 0.7)), url("{{ asset('foody/img/about.jpg') }}") center center no-repeat;
+            background-size: cover;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 4rem;
+        }
+        /* Sisi Kanan: Form Pendaftaran dengan Scroll */
+        .right-form-side {
+            flex: 1;
+            height: 100vh;
+            overflow-y: auto;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+        }
+        .form-box {
+            width: 100%;
+            max-width: 480px;
+        }
+        .btn-foody-main {
+            background-color: #3CB815;
+            border-color: #3CB815;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .btn-foody-main:hover {
+            background-color: #329b11;
+            border-color: #329b11;
+            color: #ffffff;
+        }
+        .text-foody-green { color: #3CB815 !important; }
+        .text-foody-orange { color: #F65005 !important; }
+    </style>
+</head>
 <body>
-    <div class="row g-0 min-vh-100">
-        <!-- Kiri: foto (disembunyikan di layar kecil) -->
-        <div class="col-lg-7 d-none d-lg-flex foto">
-            <div class="foto-brand">
-                <i class="bi bi-cup-hot-fill me-2"></i>Layanan Catering
-            </div>
-            <div>
-                <h2 class="foto-judul">Hidangan untuk setiap acara, tertata dalam satu tempat.</h2>
-                <p class="foto-sub">Buat akun, pilih paket menu, dan pesan catering dengan mudah.</p>
-            </div>
+
+<div class="main-wrapper">
+
+    <!-- Sisi Kiri (Gambar) -->
+    <div class="left-image-side d-none d-lg-flex">
+        <div>
+            <span class="badge bg-success px-3 py-2 rounded-pill fw-bold mb-3">Gabung Sekarang</span>
+            <h1 class="display-6 fw-bold text-white mb-2">Mulai Perjalanan Kuliner Sehatmu</h1>
+            <p class="text-white-50 lead">Daftarkan akunmu sekarang dan nikmati kemudahan memesan menu katering terbaik.</p>
         </div>
-        <!-- Kiri -->
-
-        <!-- Kanan: form login -->
-        <div class="col-lg-5 d-flex align-items-center justify-content-center sisi-form">
-            <div class="login">
-                <div class="logo bi bi-cup-hot-fill d-lg-none mb-3"></div>
-                <h1 class="judul mb-1">Buat Akun</h1>
-                <p class="sub mb-4">Isi data dirimu untuk mulai memesan</p>
-
-                {{-- semua field ini disimpan ke tabel users, role otomatis pelanggan --}}
-                <form id="content" action="{{ route('register.store') }}" method="post">
-                    @csrf
-                    <div class="input-group mb-3">
-                        <span class="input-group-text bi bi-person"></span>
-                        <input class="form form-control" type="text" name="nama" value="{{ old('nama') }}" placeholder="Nama lengkap">
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <span class="input-group-text bi bi-envelope"></span>
-                        <input class="form form-control" type="email" name="email" value="{{ old('email') }}" placeholder="Email">
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <span class="input-group-text bi bi-telephone"></span>
-                        <input class="form form-control" type="text" name="nomor_telepon" value="{{ old('nomor_telepon') }}" placeholder="Nomor telepon">
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <span class="input-group-text bi bi-geo-alt"></span>
-                        <input class="form form-control" type="text" name="alamat" value="{{ old('alamat') }}" placeholder="Alamat">
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <span class="input-group-text bi bi-lock"></span>
-                        <input class="form form-control" type="password" name="password" placeholder="Password (minimal 8 karakter)">
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <span class="input-group-text bi bi-lock-fill"></span>
-                        <input class="form form-control" type="password" name="password_confirmation" placeholder="Ulangi password">
-                    </div>
-
-                    @include('admin.components.alert')
-                    <button type="submit" class="btn w-100 mt-2 bi bi-person-plus"><span class="mx-2">Daftar</span></button>
-                </form>
-
-                <p class="text-center mt-3 mb-0 small">Sudah punya akun? <a href="{{ route('login') }}">Login</a></p>
-                <p class="text-center mt-1 mb-0 small"><a href="{{ route('pelanggan.beranda') }}">Kembali ke beranda</a></p>
-
-                <p class="footer-text text-center mt-4 mb-0">&copy; {{ date('Y') }} Layanan Catering</p>
-            </div>
-        </div>
-        <!-- Kanan -->
     </div>
-    @include('admin.partials.script')
+
+    <!-- Sisi Kanan (Form) -->
+    <div class="right-form-side">
+        <div class="form-box">
+
+            <div class="mb-4">
+                <h2 class="fw-bold text-foody-green mb-1">Buat Akun Baru ✨</h2>
+                <p class="text-muted small">Lengkapi data diri kamu di bawah ini.</p>
+            </div>
+
+            @if ($errors->any())
+                <div class="mb-3 p-3 rounded bg-light border-start border-danger border-4 text-danger small">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <form action="{{ url('/register') }}" method="POST">
+                @csrf
+
+                <div class="mb-3">
+                    <label for="nama" class="form-label fw-semibold small text-secondary">Nama Lengkap</label>
+                    <input type="text" name="nama" id="nama" class="form-control bg-light py-2" placeholder="Masukkan nama lengkap" value="{{ old('nama') }}" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label fw-semibold small text-secondary">Alamat Email</label>
+                        <input type="email" name="email" id="email" class="form-control bg-light py-2" placeholder="nama@email.com" value="{{ old('email') }}" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="nomor_telepon" class="form-label fw-semibold small text-secondary">Nomor Telepon / WA</label>
+                        <input type="tel" name="nomor_telepon" id="nomor_telepon" class="form-control bg-light py-2" placeholder="0812xxxxxxxx" value="{{ old('nomor_telepon') }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="jenis_kelamin" class="form-label fw-semibold small text-secondary">Jenis Kelamin</label>
+                    <select name="jenis_kelamin" id="jenis_kelamin" class="form-select bg-light py-2" required>
+                        <option value="">Pilih jenis kelamin</option>
+                        <option value="L" {{ old('jenis_kelamin') == 'L' ? 'selected' : '' }}>Laki-laki</option>
+                        <option value="P" {{ old('jenis_kelamin') == 'P' ? 'selected' : '' }}>Perempuan</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="alamat" class="form-label fw-semibold small text-secondary">Alamat Lengkap</label>
+                    <textarea name="alamat" id="alamat" rows="2" class="form-control bg-light" placeholder="Masukkan alamat pengiriman" required>{{ old('alamat') }}</textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="password" class="form-label fw-semibold small text-secondary">Kata Sandi</label>
+                        <input type="password" name="password" id="password" class="form-control bg-light py-2" placeholder="Minimal 8 karakter" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="password_confirmation" class="form-label fw-semibold small text-secondary">Ulangi Kata Sandi</label>
+                        <input type="password" name="password_confirmation" id="password_confirmation" class="form-control bg-light py-2" placeholder="Ketik ulang sandi" required>
+                    </div>
+                </div>
+
+                <div class="d-grid mb-3 mt-2">
+                    <button type="submit" class="btn btn-foody-main py-3 rounded-pill shadow-sm">
+                        Daftar Sekarang
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-3">
+                <p class="small text-muted mb-2">
+                    Sudah punya akun?
+                    <a href="{{ url('/login') }}" class="text-foody-orange fw-bold text-decoration-none">Masuk di sini</a>
+                </p>
+                <a href="{{ url('/') }}" class="small text-muted text-decoration-none">
+                    <i class="bi bi-arrow-left"></i> Kembali ke Beranda Utama
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
 </body>
+</html>

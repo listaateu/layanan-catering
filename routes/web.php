@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController as LoginController;
 use App\Http\Controllers\admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\admin\MetodeBayarController as AdminMetodeBayarController;
 use App\Http\Controllers\admin\PaketController as AdminPaketController;
 use App\Http\Controllers\admin\PesananController as AdminPesananController;
 use App\Http\Controllers\admin\PembayaranController as AdminPembayaranController;
@@ -56,7 +57,16 @@ Route::prefix('admin-kasir')->as('admin.')->middleware([CekAdminKasir::class])->
         Route::get('/', [AdminPembayaranController::class, 'index'])->name('table');
         Route::get('/create/{id}', [AdminPembayaranController::class, 'create'])->name('create');
         Route::post('/create/{pesanan}', [AdminPembayaranController::class, 'store'])->name('store');
+        Route::put('/tolak/{pesanan}', [AdminPembayaranController::class, 'tolak'])->name('tolak');
         Route::get('/show/{id}', [AdminPembayaranController::class, 'show'])->name('show');
+    });
+    Route::prefix('metode-bayar')->as('metode.')->group(function () {
+        Route::get('/', [AdminMetodeBayarController::class, 'index'])->name('table');
+        Route::get('/create', [AdminMetodeBayarController::class, 'create'])->name('create');
+        Route::post('/create', [AdminMetodeBayarController::class, 'store'])->name('store');
+        Route::get('/update/{id}', [AdminMetodeBayarController::class, 'edit'])->name('edit');
+        Route::put('/update/{metode}', [AdminMetodeBayarController::class, 'update'])->name('update');
+        Route::delete('/delete/{metode}', [AdminMetodeBayarController::class, 'destroy'])->name('destroy');
     });
     Route::prefix('produksi')->as('produksi.')->group(function () {
         Route::get('/', [AdminProduksiController::class, 'index'])->name('table');
@@ -85,5 +95,7 @@ Route::prefix('pelanggan')->as('pelanggan.')->middleware([CekPelanggan::class])-
         Route::post('/create', [PelangganPesananController::class, 'store'])->name('store');
         Route::get('/show/{id}', [PelangganPesananController::class, 'show'])->name('show');
         Route::put('/batal/{pesanan}', [PelangganPesananController::class, 'batal'])->name('batal');
+        // Rute untuk upload bukti pembayaran yang baru kita buat:
+        Route::post('/bukti/{pesanan}', [PelangganPesananController::class, 'uploadBukti'])->name('bukti');
     });
 });

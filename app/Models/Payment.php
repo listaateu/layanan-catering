@@ -15,6 +15,7 @@ class Payment extends Model
     protected $fillable = [
         'id_order',
         'verified_by',
+        'id_metode',
         'jumlah_bayar',
         'tanggal_bayar',
     ];
@@ -31,5 +32,10 @@ class Payment extends Model
     public function verifier()
     {
         return $this->belongsTo(User::class, 'verified_by', 'id_user');
+    }
+
+    public function metode()
+    {
+        return $this->belongsTo(PaymentMethod::class, 'id_metode', 'id_metode');
     }
 }

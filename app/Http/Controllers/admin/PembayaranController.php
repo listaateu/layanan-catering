@@ -5,17 +5,18 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PaymentMethod;
 use App\Models\ProductionSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PembayaranController extends Controller
 {
-    //index -> tampilin 2 tabel, yang belum bayar sama yang udah bayar
-    //bisa dicari pakai kode order, jadi kasir tinggal ketik kode yang disebutin pelanggan
+    //index -> tampilin 2 tabel: yang belum bayar dan yang sudah bayar
+    //bisa dicari pakai kode order, kasir tinggal ketik kode yang disebutin pelanggan
     public function index(Request $request)
     {
-        // batalin dulu yang telat bayar, biar ga muncul di tabel belum bayar
+        // batalin dulu yang telat bayar, biar tidak muncul di tabel belum bayar
         Order::batalkanKadaluarsa();
 
         $cari = $request->cari;
@@ -25,11 +26,11 @@ class PembayaranController extends Controller
 
         if ($cari) {
             $queryBelumBayar->where('kode_order', 'like', '%' . $cari . '%');
-            // kode order adanya di tabel orders, bukan di tabel payments
-            // whereHas = cari pembayaran yang order-nya kodenya kayak yang diketik
-            $queryPembayaran->whereHas('order', function ($q) use ($cari) {
-                $q->where('kode_order', 'like', '%' . $cari . '%');
-            });
+
+            // kode order adanya di tabel orders, jadi cari dulu id order yang kodenya cocok
+            // lalu ambil pembayaran yang id_order-nya ada di daftar itu
+            $idOrder = Order::where('kode_order', 'like', '%' . $cari . '%')->pluck('id_order');
+            $queryPembayaran->whereIn('id_order', $idOrder);
         }
 
         $belumBayar = $queryBelumBayar->get();
@@ -38,16 +39,13 @@ class PembayaranController extends Controller
         return view('admin.pages.pembayaran.pembayaran', compact('belumBayar', 'pembayaran', 'cari'));
     }
 
-    //create -> tampilin form terima pembayaran tunai
+    //create -> tampilin halaman periksa pembayaran (bukti transfer dari pelanggan)
     public function create($id)
     {
-        // batalin dulu yang telat bayar
         Order::batalkanKadaluarsa();
 
-        // findOrFail = kalo datanya ga ada langsung muncul halaman 404, bukan error merah
         $pesanan = Order::findOrFail($id);
 
-        // kalau sudah dibayar atau dibatalkan, ga perlu form lagi
         if ($pesanan->status_pesanan != 'menunggu_pembayaran') {
             return redirect()->route('admin.pembayaran.table')->with('error', 'Pesanan ini tidak sedang menunggu pembayaran');
         }
@@ -55,53 +53,70 @@ class PembayaranController extends Controller
         return view('admin.pages.pembayaran.create', compact('pesanan'));
     }
 
-    //store -> simpan pembayaran tunai, pesanan langsung masuk antrean dapur
-    public function store(Request $request, Order $pesanan)
+    //store -> setujui pembayaran, pesanan langsung masuk antrean dapur
+    public function store(Order $pesanan)
     {
-        // cek lagi, bisa aja pesanan ini baru aja kadaluarsa
+        // cek ulang, bisa saja statusnya baru berubah
         Order::batalkanKadaluarsa();
-
-        // refresh = ambil ulang data pesanan dari database, biar statusnya yang paling baru
         $pesanan->refresh();
-
-        $request->validate([
-            'jumlah_bayar'  => 'required|numeric|min:1',
-            'tanggal_bayar' => 'required|date|before_or_equal:today',
-        ]);
 
         if ($pesanan->status_pesanan != 'menunggu_pembayaran') {
             return redirect()->route('admin.pembayaran.table')->with('error', 'Pesanan ini tidak sedang menunggu pembayaran');
         }
 
-        // uang yang diterima harus pas sama total pesanan
-        if ($request->jumlah_bayar != $pesanan->total_bayar) {
-            return redirect()->back()->withInput()->with('error', 'Jumlah bayar harus sama dengan total pesanan');
+        // hanya bukti yang sedang menunggu yang boleh disetujui
+        if ($pesanan->status_bukti != 'menunggu') {
+            return redirect()->route('admin.pembayaran.table')->with('error', 'Belum ada bukti transfer yang perlu diperiksa');
         }
 
+        // jumlah bayar otomatis sama dengan total pesanan, metode ikut pilihan pelanggan
         Payment::create([
             'id_order'      => $pesanan->id_order,
             'verified_by'   => Auth::user()->id_user,
-            'jumlah_bayar'  => $request->jumlah_bayar,
-            'tanggal_bayar' => $request->tanggal_bayar,
+            'id_metode'     => $pesanan->id_metode,
+            'jumlah_bayar'  => $pesanan->total_bayar,
+            'tanggal_bayar' => date('Y-m-d'),
         ]);
 
         $pesanan->update([
             'status_pesanan' => 'terkonfirmasi',
+            'status_bukti'   => 'diterima',
         ]);
 
-        // dibuatin jadwal produksi biar muncul di antrean dapur
+        // bikin jadwal produksi supaya muncul di antrean dapur
         ProductionSchedule::create([
             'id_order'        => $pesanan->id_order,
             'status_produksi' => 'antrean_dapur',
         ]);
 
-        return redirect()->route('admin.pembayaran.table')->with('success', 'Pembayaran ' . $pesanan->kode_order . ' diterima, pesanan masuk antrean dapur');
+        return redirect()->route('admin.pembayaran.table')->with('success', 'Pembayaran ' . $pesanan->kode_order . ' disetujui, pesanan masuk antrean dapur');
+    }
+
+    //tolak -> bukti transfer salah / tidak sesuai, wajib kasih alasan
+    public function tolak(Request $request, Order $pesanan)
+    {
+        $request->validate([
+            'alasan_tolak' => 'required|string|max:255',
+        ], [
+            'alasan_tolak.required' => 'Alasan penolakan wajib diisi',
+        ]);
+
+        if ($pesanan->status_pesanan != 'menunggu_pembayaran' || $pesanan->status_bukti != 'menunggu') {
+            return redirect()->route('admin.pembayaran.table')->with('error', 'Pesanan ini tidak ada bukti yang perlu diperiksa');
+        }
+
+        // pelanggan akan melihat alasan ini dan bisa upload bukti yang baru
+        $pesanan->update([
+            'status_bukti' => 'ditolak',
+            'alasan_tolak' => $request->alasan_tolak,
+        ]);
+
+        return redirect()->route('admin.pembayaran.table')->with('success', 'Bukti ' . $pesanan->kode_order . ' ditolak, pelanggan bisa upload ulang');
     }
 
     //show -> tampilin detail pembayaran
     public function show($id)
     {
-        // kalo datanya ga ada langsung 404
         $pembayaran = Payment::findOrFail($id);
 
         return view('admin.pages.pembayaran.show', compact('pembayaran'));
